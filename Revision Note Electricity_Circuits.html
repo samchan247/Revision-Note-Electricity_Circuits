@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Interactive: Electricity &amp; Circuits</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- KaTeX for crisp Physics & Math notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    /* Custom scrollbar & canvas helpers */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+    .canvas-container { position: relative; width: 100%; overflow: hidden; }
+    canvas { display: block; touch-action: none; }
+    .formula-box {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(14, 165, 233, 0.06));
+      border-left: 4px solid #2563eb;
+    }
+    .dark .formula-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(14, 165, 233, 0.1));
+      border-left: 4px solid #60a5fa;
+    }
+    /* Standard mathematical variable styling inside HTML telemetry & controls */
+    .math-var { font-family: 'Times New Roman', Georgia, serif; font-style: italic; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-screen-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Mobile & Desktop Sidebar Toggle -->
+        <button id="sidebarToggle" aria-label="Toggle Table of Contents" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">Physics Interactive: Electricity &amp; Circuits</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">HKDSE / A-Level / GCSE Digital Textbook &amp; Virtual Lab</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Pill + Formula Sheet + Theme Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">Progress:</span>
+          <div class="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="globalProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="globalProgressText" class="font-mono text-slate-700 dark:text-slate-200">0/7</span>
+        </div>
+
+        <button id="openFormulaModal" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold border border-blue-200 dark:border-blue-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>Formula Sheet</span>
+        </button>
+
+        <button id="themeToggle" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL -->
+  <div class="max-w-screen-2xl mx-auto flex relative">
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="p-4 space-y-6">
+        <!-- Core Chapters -->
+        <div>
+          <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Core Curriculum Chapters</p>
+          <nav class="space-y-1" id="tocNav">
+            <a href="#ch1" data-sec="ch1" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center">1</span>Electrostatics</span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700" title="Click section Complete button to track"></span>
+            </a>
+            <a href="#ch2" data-sec="ch2" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">2</span>Current, Voltage &amp; <span class="math-var">R</span></span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+            </a>
+            <a href="#ch3" data-sec="ch3" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">3</span>Circuits in Practice</span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+            </a>
+            <a href="#ch4" data-sec="ch4" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center justify-center">4</span>Domestic Electricity</span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Labs & Practice -->
+        <div>
+          <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Interactive Practice &amp; Exams</p>
+          <nav class="space-y-1">
+            <a href="#sandbox-hub" data-sec="sandbox-hub" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                <span>Interactive Lab Sandbox</span>
+              </span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+            </a>
+            <a href="#graded-exercises" data-sec="graded-exercises" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>Graded Examples &amp; Ex.</span>
+              </span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+            </a>
+            <a href="#past-papers" data-sec="past-papers" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span>Past Papers (2021–2026)</span>
+              </span>
+              <span class="bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Study Stats Card -->
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-xs space-y-2">
+          <div class="flex items-center justify-between font-semibold text-slate-700 dark:text-slate-200">
+            <span>Exam Readiness</span>
+            <span id="mcScoreBadge" class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-mono">MC: 0/12</span>
+          </div>
+          <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Use the embedded interactive simulations in each chapter before attempting the 2021–2026 DSE-style questions.</p>
+          <button id="resetProgressBtn" class="w-full py-1.5 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 font-medium border border-slate-200 dark:border-slate-600 transition">Reset Study Progress</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BACKDROP FOR MOBILE SIDEBAR -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 max-w-5xl mx-auto space-y-16">
+
+      <!-- HERO BANNER -->
+      <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-6 sm:p-10 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold tracking-wide">
+            INTERACTIVE PHYSICS TEXTBOOK • MODULE 4
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Electricity &amp; Domestic Circuits</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Master electric fields, Ohm’s law, potential dividers, internal resistance, and household electrical safety through hands-on physics simulations, scaffolded examples, and 2021–2026 examination questions.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#ch1" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/30 transition">Start Chapter 1</a>
+            <a href="#past-papers" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 transition">2021–2026 Past Papers</a>
+          </div>
+        </div>
+        <!-- Decorative Circuit SVG -->
+        <svg class="hidden md:block absolute right-4 bottom-0 w-72 h-72 text-blue-400/10 pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="45"/><path d="M100 10v20M100 170v20M10 100h20M170 100h20M36 36l14 14M150 150l14 14M164 36l-14 14M50 150l-14 14"/>
+        </svg>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- CHAPTER 1: ELECTROSTATICS                                             -->
+      <!-- ===================================================================== -->
+      <section id="ch1" class="scroll-mt-24 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Chapter 01</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Electrostatics</h2>
+          </div>
+          <button onclick="toggleComplete('ch1')" id="btn-ch1" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+            <span>Mark Chapter Complete</span>
+          </button>
+        </div>
+
+        <!-- Theory Cards -->
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-blue-600"></span>1.1 Electric Charge &amp; Charging Methods
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Matter consists of positively charged protons and negatively charged electrons. The elementary charge is $e = 1.6 \times 10^{-19}\text{ C}$. Like charges repel; unlike charges attract.
+            </p>
+            <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+              <li><strong>Charging by Friction:</strong> Electrons transfer between insulators (e.g., polythene gains electrons to become negative; perspex loses electrons to become positive).</li>
+              <li><strong>Charging by Sharing (Conduction):</strong> Touching a charged conductor to another conductor allows free electrons to flow until both reach the same electric potential.</li>
+              <li><strong>Charging by Induction:</strong> Bringing a charged rod near a neutral conductor redistributes free electrons. Earthing the far side allows charge to flow to/from Earth, leaving the conductor permanently oppositely charged.</li>
+              <li><strong>Discharging by Earthing:</strong> Connecting a charged conductor to Earth provides a conducting path for excess electrons to drain to Earth (or for electrons to rise from Earth) until neutralized ($Q = 0, V = 0$).</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-indigo-600"></span>1.2 Coulomb's Law &amp; Electric Fields
+            </h3>
+            <div class="formula-box p-3.5 rounded-xl text-sm space-y-1">
+              <p class="font-semibold text-blue-900 dark:text-blue-200">Coulomb’s Law &amp; Field Strength:</p>
+              <p>$$F = \frac{k |Q_1 Q_2|}{r^2} = \frac{1}{4\pi\varepsilon_0}\frac{|Q_1 Q_2|}{r^2}, \quad E = \frac{F}{q} = \frac{k|Q|}{r^2}$$</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400">where $k = 8.99 \times 10^9\text{ N m}^2\text{ C}^{-2}$ and $\varepsilon_0 = 8.85 \times 10^{-12}\text{ C}^2\text{ N}^{-1}\text{ m}^{-2}$.</p>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              An <strong>electric field</strong> is a region where an electric charge experiences a force. Field lines point away from positive charges and toward negative charges, never cross, and their density represents field strength $E$ (in $\text{N C}^{-1}$ or $\text{V m}^{-1}$).
+            </p>
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+              <strong>Safety &amp; Applications:</strong> Earthing straps prevent spark ignition during aircraft refueling; electrostatic precipitators remove soot from power-station flues.
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TOOL 1.1: ELECTROSTATIC CHARGING & DISCHARGING LAB -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Interactive Simulation 1.1</span>
+              <h4 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Electrostatic Charging &amp; Discharging Lab</h4>
+            </div>
+            <!-- 4-Mode Selector Tabs -->
+            <div class="flex flex-wrap rounded-xl bg-slate-200 dark:bg-slate-700 p-1 text-xs font-semibold gap-1">
+              <button id="tabChargeFriction" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm transition">1. Friction</button>
+              <button id="tabChargeSharing" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">2. Sharing</button>
+              <button id="tabChargeInduction" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">3. Induction</button>
+              <button id="tabChargeEarthing" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">4. Discharging (Earthing)</button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12">
+            <!-- Left Controls Panel -->
+            <div class="lg:col-span-5 p-5 flex flex-col justify-between space-y-4 bg-slate-50/70 dark:bg-slate-900/50 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
+              
+              <!-- MODE 1 CONTROLS: FRICTION -->
+              <div id="ctrlChargeFriction" class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Insulator Rod Material</span>
+                  <select id="frictionRodSelect" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                    <option value="polythene">Polythene Rod (Gains e⁻)</option>
+                    <option value="perspex">Perspex / Glass Rod (Loses e⁻)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Rubbing Action / Cycles</span>
+                    <span id="lblRubCount" class="font-mono text-blue-600 dark:text-blue-400">0 / 10 rubs</span>
+                  </div>
+                  <input type="range" id="sliderFrictionRub" min="0" max="10" step="1" value="0" class="w-full accent-blue-600" />
+                </div>
+
+                <div class="flex gap-2">
+                  <button id="btnRubOnce" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">Rub with Wool Cloth (+1)</button>
+                  <button id="btnResetFriction" class="py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition">Reset</button>
+                </div>
+
+                <div id="frictionExplanation" class="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>Triboelectric Series:</strong> Polythene has a higher electron affinity than wool. Rubbing transfers electrons from wool onto polythene, conserving total charge (<span class="math-var">Q</span><sub>total</sub> = 0).
+                </div>
+              </div>
+
+              <!-- MODE 2 CONTROLS: SHARING (CONDUCTION) -->
+              <div id="ctrlChargeSharing" class="space-y-3.5 hidden">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Sphere A Initial (<span class="math-var">Q</span><sub>1</sub>)</label>
+                    <select id="selectShareQ1" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                      <option value="6" selected>+6.0 μC</option>
+                      <option value="-6">-6.0 μC</option>
+                      <option value="8">+8.0 μC</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Sphere B Initial (<span class="math-var">Q</span><sub>2</sub>)</label>
+                    <select id="selectShareQ2" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                      <option value="0" selected>0.0 μC (Neutral)</option>
+                      <option value="-2">-2.0 μC</option>
+                      <option value="2">+2.0 μC</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex gap-2">
+                  <button id="btnTouchSpheres" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">Bring Spheres Into Contact</button>
+                  <button id="btnSeparateSpheres" class="py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition">Separate</button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>Charge Sharing Principle:</strong> When two identical insulated metal spheres touch, free electrons flow across the contact bridge until both spheres reach equal electric potential (<span class="math-var">Q</span><sub>1</sub>&prime; = <span class="math-var">Q</span><sub>2</sub>&prime; = (<span class="math-var">Q</span><sub>1</sub> + <span class="math-var">Q</span><sub>2</sub>) / 2).
+                </div>
+              </div>
+
+              <!-- MODE 3 CONTROLS: INDUCTION -->
+              <div id="ctrlChargeInduction" class="space-y-3 hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-slate-500">Inducing Rod Polarity</span>
+                  <select id="selectInduceRod" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                    <option value="pos" selected>Positively Charged Rod (+)</option>
+                    <option value="neg">Negatively Charged Rod (−)</option>
+                  </select>
+                </div>
+
+                <!-- 4-Step Guided Buttons -->
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                  <button id="btnInduceStep1" class="py-2 px-2.5 rounded-xl bg-blue-600 text-white font-semibold shadow-sm transition text-left">Step 1: Bring Rod Near</button>
+                  <button id="btnInduceStep2" class="py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition text-left">Step 2: Close Earth Switch</button>
+                  <button id="btnInduceStep3" class="py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition text-left">Step 3: Open Earth Switch</button>
+                  <button id="btnInduceStep4" class="py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition text-left">Step 4: Remove Rod</button>
+                </div>
+                <button id="btnResetInduction" class="w-full py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">Reset Neutral Sphere (Step 0)</button>
+
+                <div id="inductionStepDesc" class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>Step 0:</strong> Neutral insulated metal sphere (<span class="math-var">Q</span><sub>net</sub> = 0). Click <em>Step 1</em> to bring the charged rod close without touching.
+                </div>
+              </div>
+
+              <!-- MODE 4 CONTROLS: DISCHARGING BY EARTHING -->
+              <div id="ctrlChargeEarthing" class="space-y-3.5 hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-slate-500">Initial Dome Charge</span>
+                  <select id="selectEarthInitial" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                    <option value="pos" selected>Positively Charged (+6.0 μC)</option>
+                    <option value="neg">Negatively Charged (−6.0 μC)</option>
+                  </select>
+                </div>
+
+                <div class="flex gap-2">
+                  <button id="btnConnectEarth" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">Touch Earth Wire / Finger</button>
+                  <button id="btnRechargeDome" class="py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition">Recharge</button>
+                </div>
+
+                <div id="earthingExplanation" class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>Earthing Mechanism:</strong> The Earth acts as an infinite reservoir of electrons at <span class="math-var">V</span> = 0 V. Positive protons never move in solids—only free electrons flow!
+                </div>
+              </div>
+
+              <!-- Live Telemetry Footer for Sim 1.1 -->
+              <div id="chargeLabTelemetry" class="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs space-y-1.5">
+                <!-- Dynamically updated per mode -->
+              </div>
+            </div>
+
+            <!-- Right Interactive Canvas -->
+            <div class="lg:col-span-7 canvas-container bg-slate-950 h-80 sm:h-96">
+              <canvas id="chargingLabCanvas"></canvas>
+              <div id="chargingCanvasHint" class="absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-slate-900/85 backdrop-blur text-[11px] text-slate-300 border border-slate-700">
+                Drag the woollen cloth back and forth across the rod or use the slider!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TOOL 1.2: ELECTRIC FIELD & COULOMB FORCE SANDBOX -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Interactive Simulation 1.2</span>
+              <h4 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Electric Field &amp; Coulomb Force Sandbox</h4>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="addPosChargeBtn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-sm transition">+ Add $+Q$ ($+2\,\mu\text{C}$)</button>
+              <button id="addNegChargeBtn" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">+ Add $-Q$ ($-2\,\mu\text{C}$)</button>
+              <button id="resetChargesBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-semibold transition">Reset Dipole</button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-3">
+            <div class="lg:col-span-2 canvas-container bg-slate-950 h-80 sm:h-96">
+              <canvas id="electroCanvas"></canvas>
+              <div class="absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur text-[11px] text-slate-300 border border-slate-700">
+                Drag any source charge ($+Q/-Q$) or the yellow test charge ($q_0 = +1\,\mu\text{C}$)
+              </div>
+            </div>
+
+            <div class="p-5 flex flex-col justify-between space-y-4 bg-slate-50/70 dark:bg-slate-900/50 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800">
+              <div class="space-y-3">
+                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Visualization Controls</h5>
+                <label class="flex items-center justify-between text-sm cursor-pointer">
+                  <span>Show Electric Field Vectors</span>
+                  <input type="checkbox" id="toggleFieldVectors" checked class="w-4 h-4 accent-blue-600 rounded" />
+                </label>
+                <label class="flex items-center justify-between text-sm cursor-pointer">
+                  <span>Show Field Streamlines</span>
+                  <input type="checkbox" id="toggleFieldLines" checked class="w-4 h-4 accent-blue-600 rounded" />
+                </label>
+                <label class="flex items-center justify-between text-sm cursor-pointer">
+                  <span>Show Test Charge ($q_0 = +1\,\mu\text{C}$)</span>
+                  <input type="checkbox" id="toggleTestCharge" checked class="w-4 h-4 accent-amber-500 rounded" />
+                </label>
+              </div>
+
+              <!-- Live Telemetry Readout -->
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2 font-mono text-xs">
+                <div class="text-slate-400 font-sans font-bold uppercase tracking-wider text-[10px]">Live Force on Test Charge $q_0$</div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">Force $F_x$:</span>
+                  <span id="readoutFx" class="font-semibold text-slate-900 dark:text-white">0.00 N</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">Force $F_y$:</span>
+                  <span id="readoutFy" class="font-semibold text-slate-900 dark:text-white">0.00 N</span>
+                </div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-200 dark:border-slate-700">
+                  <span class="text-slate-500 dark:text-slate-400">Resultant $|F|$:</span>
+                  <span id="readoutFmag" class="font-bold text-amber-600 dark:text-amber-400">0.00 N</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">Field Strength $|E|$:</span>
+                  <span id="readoutEmag" class="font-bold text-blue-600 dark:text-blue-400">0.00 N/C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- CHAPTER 2: ELECTRIC CURRENT, VOLTAGE & RESISTANCE                     -->
+      <!-- ===================================================================== -->
+      <section id="ch2" class="scroll-mt-24 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Chapter 02</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Electric Current, Voltage &amp; Resistance</h2>
+          </div>
+          <button onclick="toggleComplete('ch2')" id="btn-ch2" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span>Mark Chapter Complete</span>
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-indigo-600"></span>2.1 Current, e.m.f. &amp; Potential Difference
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Electric current ($I$)</strong> is the rate of flow of electric charge: $I = \frac{Q}{t}$ (in Amperes, $\text{A}$). By convention, current flows from positive to negative, opposite to negatively charged electron drift.
+            </p>
+            <div class="formula-box p-3.5 rounded-xl text-sm space-y-1">
+              <p>$$I = \frac{Q}{t} = n A v_d e, \qquad V = \frac{W}{Q}, \qquad \mathcal{E} = \frac{W_{\text{source}}}{Q}$$</p>
+            </div>
+            <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-5">
+              <li><strong>Electromotive force ($\mathcal{E}$):</strong> Energy converted from non-electrical forms into electrical energy per unit charge driven around a complete circuit.</li>
+              <li><strong>Potential Difference ($V$):</strong> Electrical energy converted into other forms (heat, light) per unit charge passing between two points.</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-purple-600"></span>2.2 Ohm’s Law, Resistivity &amp; $I$–$V$ Graphs
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Ohm’s Law:</strong> The current through a metallic conductor is directly proportional to the potential difference across it, provided temperature and physical conditions remain constant ($V = IR$).
+            </p>
+            <div class="formula-box p-3.5 rounded-xl text-sm">
+              <p>$$R = \frac{V}{I} = \frac{\rho L}{A}$$</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Resistance $R$ increases with length $L$ and resistivity $\rho$, and decreases with cross-sectional area $A$.</p>
+            </div>
+            <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-5">
+              <li><strong>Ohmic Resistor:</strong> Straight line through origin ($R$ constant).</li>
+              <li><strong>Filament Lamp:</strong> Curve bends towards $V$-axis at high $V$ because higher temperature increases lattice vibrations and resistance.</li>
+              <li><strong>Semiconductor Diode:</strong> Conducts sharply in forward bias above $\sim 0.7\text{ V}$; virtually infinite resistance in reverse bias.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TOOL 2: WIRE RESISTIVITY & OHM'S LAW LAB -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Interactive Simulation 2.1</span>
+              <h4 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Wire Resistivity ($R = \rho L / A$) &amp; Ohm’s Law Lab</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="wireMaterialSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Material:</label>
+              <select id="wireMaterialSelect" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                <option value="copper">Copper (ρ = 1.68 × 10⁻⁸ Ω·m)</option>
+                <option value="tungsten">Tungsten (ρ = 5.60 × 10⁻⁸ Ω·m)</option>
+                <option value="nichrome" selected>Nichrome (ρ = 1.10 × 10⁻⁶ Ω·m)</option>
+                <option value="carbon">Carbon (ρ = 3.50 × 10⁻⁵ Ω·m)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12">
+            <!-- Left Controls -->
+            <div class="lg:col-span-4 p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Wire Length ($L$)</span>
+                  <span id="valWireL" class="font-mono text-indigo-600 dark:text-indigo-400">2.0 m</span>
+                </div>
+                <input type="range" id="sliderWireL" min="0.5" max="5.0" step="0.1" value="2.0" class="w-full accent-indigo-600" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Cross-Sectional Area ($A$)</span>
+                  <span id="valWireA" class="font-mono text-indigo-600 dark:text-indigo-400">0.50 mm²</span>
+                </div>
+                <input type="range" id="sliderWireA" min="0.1" max="2.0" step="0.05" value="0.50" class="w-full accent-indigo-600" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Applied Voltage ($V$)</span>
+                  <span id="valWireV" class="font-mono text-rose-600 dark:text-rose-400">6.0 V</span>
+                </div>
+                <input type="range" id="sliderWireV" min="0" max="12" step="0.5" value="6.0" class="w-full accent-rose-600" />
+              </div>
+
+              <!-- Digital Meters -->
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <div class="p-2.5 rounded-xl bg-slate-900 text-center border border-slate-700">
+                  <div class="text-[10px] text-slate-400 uppercase">Resistance (<span class="math-var">R</span>)</div>
+                  <div id="meterR" class="font-mono text-sm font-bold text-amber-400">4.40 Ω</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-900 text-center border border-slate-700">
+                  <div class="text-[10px] text-slate-400 uppercase">Ammeter (<span class="math-var">I</span>)</div>
+                  <div id="meterI" class="font-mono text-sm font-bold text-emerald-400">1.36 A</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-900 text-center border border-slate-700">
+                  <div class="text-[10px] text-slate-400 uppercase">Power (<span class="math-var">VI</span>)</div>
+                  <div id="meterP" class="font-mono text-sm font-bold text-sky-400">8.18 W</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Canvas: Wire Drift + Live I-V Plot -->
+            <div class="lg:col-span-8 canvas-container bg-slate-950 h-80">
+              <canvas id="wireLabCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- CHAPTER 3: CIRCUITS IN PRACTICE                                       -->
+      <!-- ===================================================================== -->
+      <section id="ch3" class="scroll-mt-24 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Chapter 03</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Circuits in Practice</h2>
+          </div>
+          <button onclick="toggleComplete('ch3')" id="btn-ch3" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span>Mark Chapter Complete</span>
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-emerald-600"></span>3.1 Series, Parallel &amp; Internal Resistance
+            </h3>
+            <div class="formula-box p-3.5 rounded-xl text-sm space-y-1">
+              <p><strong>Series:</strong> $R_{\text{eq}} = R_1 + R_2 + \dots$ (same $I$, $V$ divides)</p>
+              <p><strong>Parallel:</strong> $\frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots$ (same $V$, $I$ divides)</p>
+              <p><strong>Real Cell:</strong> $\mathcal{E} = V + Ir = I(R + r)$</p>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Every real power source has <strong>internal resistance ($r$)</strong>. When current $I$ increases (e.g., adding more lamps in parallel), the "lost volts" $Ir$ increase, causing the terminal voltage $V = \mathcal{E} - Ir$ to drop.
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              <strong>Meter Loading Effects:</strong> Ideal ammeters have $R_A \to 0\,\Omega$; ideal voltmeters have $R_V \to \infty\,\Omega$. A non-ideal voltmeter connected in parallel lowers the branch’s effective resistance and reduces the measured p.d.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-teal-600"></span>3.2 Potential Dividers &amp; Sensor Circuits
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Two resistors $R_1$ and $R_2$ in series share the supply voltage $V_{\text{in}}$ in proportion to their resistances:
+            </p>
+            <div class="formula-box p-3.5 rounded-xl text-sm">
+              <p>$$V_{\text{out}} = \left(\frac{R_2}{R_1 + R_2}\right) V_{\text{in}}$$</p>
+            </div>
+            <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+              <li><strong>LDR (Light-Dependent Resistor):</strong> Resistance <em>decreases</em> sharply as light intensity increases. Used in automatic street lamps.</li>
+              <li><strong>NTC Thermistor:</strong> Resistance <em>decreases</em> sharply as temperature increases. Used in fire alarms and thermostats.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TOOL 3: CIRCUIT & POTENTIAL DIVIDER BUILDER -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Interactive Simulation 3.1</span>
+              <h4 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Circuit Network &amp; Potential Divider Sensor Lab</h4>
+            </div>
+            <div class="flex rounded-xl bg-slate-200 dark:bg-slate-700 p-1 text-xs font-semibold">
+              <button id="modeNetworkBtn" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm transition">A: Series/Parallel + <span class="math-var">r</span></button>
+              <button id="modeDividerBtn" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">B: Potential Divider Sensor</button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12">
+            <!-- Controls Panel -->
+            <div class="lg:col-span-5 p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+              <!-- Mode A Controls -->
+              <div id="controlsNetwork" class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-slate-500">Topology</span>
+                  <select id="circuitTopology" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                    <option value="series">Series (R₁ + R₂)</option>
+                    <option value="parallel" selected>Parallel (R₁ ∥ R₂)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold"><span>Cell e.m.f. ($\mathcal{E}$) &amp; Internal $r$</span><span id="lblCellEr" class="font-mono text-emerald-600">12.0 V, <span class="math-var">r</span> = 1.0 Ω</span></div>
+                  <div class="grid grid-cols-2 gap-2 mt-1">
+                    <input type="range" id="sliderEmf" min="3" max="24" step="1" value="12" class="accent-emerald-600" />
+                    <input type="range" id="sliderInternalR" min="0" max="5" step="0.5" value="1.0" class="accent-amber-600" />
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold"><span>Resistor $R_1$</span><span id="lblNetR1" class="font-mono">6.0 Ω</span></div>
+                  <input type="range" id="sliderNetR1" min="2" max="20" step="1" value="6" class="w-full accent-blue-600" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold"><span>Resistor $R_2$</span><span id="lblNetR2" class="font-mono">12.0 Ω</span></div>
+                  <input type="range" id="sliderNetR2" min="2" max="20" step="1" value="12" class="w-full accent-blue-600" />
+                </div>
+                <div id="networkSummary" class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs space-y-1"></div>
+              </div>
+
+              <!-- Mode B Controls (Potential Divider) -->
+              <div id="controlsDivider" class="space-y-3.5 hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-slate-500">Bottom Sensor ($R_2$)</span>
+                  <select id="sensorTypeSelect" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">
+                    <option value="ldr">LDR (Light Sensor)</option>
+                    <option value="thermistor">NTC Thermistor (Temp)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold"><span id="sensorStimulusLabel">Light Intensity</span><span id="lblStimulus" class="font-mono text-amber-500">50% (Lux)</span></div>
+                  <input type="range" id="sliderStimulus" min="5" max="100" step="1" value="50" class="w-full accent-amber-500" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold"><span>Fixed Top Resistor ($R_1$)</span><span id="lblDivR1" class="font-mono">5.0 kΩ</span></div>
+                  <input type="range" id="sliderDivR1" min="1" max="20" step="1" value="5" class="w-full accent-emerald-600" />
+                </div>
+                <div id="dividerSummary" class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs space-y-1"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Circuit Canvas -->
+            <div class="lg:col-span-7 canvas-container bg-slate-950 h-80">
+              <canvas id="circuitCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- CHAPTER 4: DOMESTIC ELECTRICITY                                       -->
+      <!-- ===================================================================== -->
+      <section id="ch4" class="scroll-mt-24 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Chapter 04</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Domestic Electricity &amp; Safety</h2>
+          </div>
+          <button onclick="toggleComplete('ch4')" id="btn-ch4" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span>Mark Chapter Complete</span>
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-amber-500"></span>4.1 Electrical Power &amp; Kilowatt-Hour (kWh)
+            </h3>
+            <div class="formula-box p-3.5 rounded-xl text-sm space-y-1">
+              <p>$$P = IV = I^2R = \frac{V^2}{R}, \qquad E = P \cdot t$$</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400">$1\text{ kWh} = 1000\text{ W} \times 3600\text{ s} = 3.6 \times 10^6\text{ J}$.</p>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Mains electricity in Hong Kong &amp; the UK is <strong>220 V (r.m.s.), 50 Hz alternating current (a.c.)</strong>. Appliances are connected in <strong>parallel</strong> (via a ring main circuit) so each receives full 220 V and operates independently.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-rose-600"></span>4.2 Three-Pin Plug &amp; Protective Devices
+            </h3>
+            <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+              <li><strong class="text-amber-700 dark:text-amber-400">Live Wire (Brown):</strong> Alternates between $+311\text{ V}$ and $-311\text{ V}$. Fuses and switches MUST be placed on the live wire so the appliance is isolated when off/blown.</li>
+              <li><strong class="text-blue-600 dark:text-blue-400">Neutral Wire (Blue):</strong> Held near $0\text{ V}$ at the substation; completes the return path.</li>
+              <li><strong class="text-emerald-600 dark:text-emerald-400">Earth Wire (Green/Yellow):</strong> Connected to metal casing. If a live wire touches the casing, a huge fault current flows to Earth and blows the fuse immediately.</li>
+              <li>
+                <strong class="inline-flex items-center gap-1.5">
+                  Double Insulation
+                  <svg class="w-4 h-4 inline-block text-slate-700 dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Double insulation symbol">
+                    <rect x="3" y="3" width="18" height="18" rx="1"/>
+                    <rect x="7.5" y="7.5" width="9" height="9" rx="0.5"/>
+                  </svg>:
+                </strong>
+                Plastic casing prevents user contact with live parts; requires only a 2-pin plug (no Earth wire).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TOOL 4: HOME APPLIANCE & FUSE SAFETY SIMULATOR -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Interactive Simulation 4.1</span>
+              <h4 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">220V Ring Main Appliance &amp; Fuse Safety Simulator</h4>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="fuseRatingSelect" class="text-xs font-semibold">Fuse / MCB Rating:</label>
+              <select id="fuseRatingSelect" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs font-bold">
+                <option value="3">3 A Fuse</option>
+                <option value="5">5 A Fuse</option>
+                <option value="13" selected>13 A Plug Fuse</option>
+                <option value="20">20 A MCB</option>
+                <option value="30">30 A Ring MCB</option>
+              </select>
+              <button id="earthFaultBtn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-sm transition">Simulate Live-to-Casing Fault!</button>
+              <button id="resetFuseBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">Replace / Reset Fuse</button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12">
+            <!-- Appliance Switches -->
+            <div class="lg:col-span-5 p-5 space-y-3 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Toggle Parallel Appliances (220 V)</p>
+              <div id="applianceList" class="space-y-2">
+                <!-- Populated by JS -->
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-700 text-xs space-y-1 font-mono">
+                <div class="flex justify-between"><span>Tariff Rate:</span><span>$1.30 / kWh</span></div>
+                <div class="flex justify-between font-bold text-amber-600 dark:text-amber-400"><span>Est. Cost (4 hrs/day):</span><span id="dailyCostReadout">$0.00 / day</span></div>
+              </div>
+            </div>
+
+            <!-- Live Fuse & Consumer Unit Canvas -->
+            <div class="lg:col-span-7 canvas-container bg-slate-950 h-80">
+              <canvas id="domesticCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE LAB SANDBOX HUB                                           -->
+      <!-- ===================================================================== -->
+      <section id="sandbox-hub" class="scroll-mt-24 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Experimental Guided Challenges</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Interactive Lab Sandbox Missions</h2>
+          </div>
+          <button onclick="toggleComplete('sandbox-hub')" id="btn-sandbox-hub" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span>Mark Section Complete</span>
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          Use the 5 interactive simulators above to complete these guided experimental investigations:
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold">Lab Mission 1A</span>
+              <a href="#ch1" class="text-xs font-semibold text-blue-600 hover:underline">Jump to Sim 1.1 &rarr;</a>
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white">Charging by Induction &amp; Earthing Sequence</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              In Sim 1.1 (Tab 3: Induction), select a <strong>Positively Charged Rod (+)</strong> and execute Steps 1 to 4. Observe why opening the Earth switch (Step 3) <em>before</em> removing the rod (Step 4) is essential to trap a permanent negative charge.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-bold">Lab Mission 1B</span>
+              <a href="#ch1" class="text-xs font-semibold text-sky-600 hover:underline">Jump to Sim 1.2 &rarr;</a>
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white">Locate the Electrostatic Null Point</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Place two positive charges ($+2\,\mu\text{C}$) horizontally apart in Sim 1.2. Drag the yellow test charge along the line joining them until $|F| \approx 0.00\text{ N}$. Where does the null point occur if one charge is $+4\,\mu\text{C}$ and the other is $+2\,\mu\text{C}$?
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Lab Mission 2</span>
+              <a href="#ch2" class="text-xs font-semibold text-indigo-600 hover:underline">Jump to Sim 2.1 &rarr;</a>
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white">Constant Resistance Scaling</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              In Sim 2.1, set Nichrome wire to $L = 1.0\text{ m}$ and $A = 0.50\text{ mm}^2$ and note $R$. Now double the length to $L = 2.0\text{ m}$. What cross-sectional area $A$ restores the exact original resistance?
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Lab Mission 3</span>
+              <a href="#ch3" class="text-xs font-semibold text-emerald-600 hover:underline">Jump to Sim 3.1 &rarr;</a>
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white">Design a Dusk-Activated Streetlight</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Switch Sim 3.1 to <strong>Mode B (Potential Divider)</strong> with the LDR at the bottom. Lower Light Intensity below 25% (dusk) and tune $R_1$ so $V_{\text{out}}$ rises above $6.0\text{ V}$ to trigger the streetlight relay!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- GRADED EXAMPLES & EXERCISES (WITH PROGRESSIVE HINTS & SOLUTIONS)      -->
+      <!-- ===================================================================== -->
+      <section id="graded-exercises" class="scroll-mt-24 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Scaffolded Problem Solving</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Graded Examples &amp; Exercises</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="gradedFilter" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="all">All Levels (9 Problems)</option>
+              <option value="1">Level 1: Foundation</option>
+              <option value="2">Level 2: Intermediate</option>
+              <option value="3">Level 3: Challenge / DSE</option>
+            </select>
+            <button onclick="toggleComplete('graded-exercises')" id="btn-graded-exercises" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span>Mark Complete</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="gradedContainer" class="space-y-5">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- PAST PAPER QUESTION BANK (2021–2026)                                  -->
+      <!-- ===================================================================== -->
+      <section id="past-papers" class="scroll-mt-24 space-y-8 pb-16">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Public Exam Archive</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">Past Paper Question Bank (2021–2026)</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="yearFilter" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="all">All Years (2021–2026)</option>
+              <option value="2021">2021 Papers</option>
+              <option value="2022">2022 Papers</option>
+              <option value="2023">2023 Papers</option>
+              <option value="2024">2024 Papers</option>
+              <option value="2025">2025 Papers</option>
+              <option value="2026">2026 Papers</option>
+            </select>
+            <button onclick="toggleComplete('past-papers')" id="btn-past-papers" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span>Mark Complete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs: Paper 1A (MC) vs Paper 1B (Conventional) -->
+        <div class="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <button id="tabMcBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">Paper 1A: Multiple Choice (12 Qs)</button>
+          <button id="tabConvBtn" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-bold transition">Paper 1B: Conventional Structured (6 Qs)</button>
+        </div>
+
+        <!-- MC Questions Container -->
+        <div id="mcQuestionsContainer" class="space-y-5"></div>
+
+        <!-- Conventional Questions Container -->
+        <div id="convQuestionsContainer" class="space-y-6 hidden"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FORMULA SHEET MODAL -->
+  <div id="formulaModal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">HKDSE / A-Level Electricity Formula Sheet</h3>
+        <button id="closeFormulaModal" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+          <h4 class="font-bold text-blue-600 dark:text-blue-400 text-xs uppercase">1. Electrostatics</h4>
+          <p>$$F = \frac{Q_1 Q_2}{4\pi\varepsilon_0 r^2} = \frac{k Q_1 Q_2}{r^2}$$</p>
+          <p>$$E = \frac{F}{q} = \frac{Q}{4\pi\varepsilon_0 r^2}$$</p>
+          <p class="text-xs text-slate-500">$e = 1.60 \times 10^{-19}\text{ C}$, $k = 8.99 \times 10^9\text{ N m}^2\text{ C}^{-2}$</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+          <h4 class="font-bold text-indigo-600 dark:text-indigo-400 text-xs uppercase">2. Current &amp; Resistance</h4>
+          <p>$$I = \frac{Q}{t} = n A v_d e$$</p>
+          <p>$$V = \frac{W}{Q}, \quad R = \frac{V}{I} = \frac{\rho L}{A}$$</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+          <h4 class="font-bold text-emerald-600 dark:text-emerald-400 text-xs uppercase">3. Practical Circuits</h4>
+          <p>$$R_{\text{series}} = R_1 + R_2 + \dots$$</p>
+          <p>$$\frac{1}{R_{\text{parallel}}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots$$</p>
+          <p>$$\mathcal{E} = I(R + r) = V + Ir$$</p>
+          <p>$$V_{\text{out}} = \frac{R_2}{R_1 + R_2} V_{\text{in}}$$</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+          <h4 class="font-bold text-amber-600 dark:text-amber-400 text-xs uppercase">4. Domestic Power &amp; Energy</h4>
+          <p>$$P = IV = I^2R = \frac{V^2}{R}$$</p>
+          <p>$$E = P t = I V t$$</p>
+          <p class="text-xs text-slate-500">$1\text{ kWh} = 3.6 \times 10^6\text{ J}$, Mains $= 220\text{ V a.c.}$</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                              -->
+  <!-- ========================================================================= -->
+  <script>
+    // Helper to typeset math whenever dynamic content is updated
+    function typesetElement(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // 1. UI NAVIGATION, THEME, FORMULA MODAL & PROGRESS TRACKING
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      htmlEl.classList.add('dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Sidebar Mobile Toggle
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    function toggleSidebar(forceClose = false) {
+      if (forceClose) {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      } else {
+        sidebar.classList.toggle('-translate-x-full');
+        sidebarBackdrop.classList.toggle('hidden');
+      }
+    }
+    sidebarToggle.addEventListener('click', () => toggleSidebar());
+    sidebarBackdrop.addEventListener('click', () => toggleSidebar(true));
+    document.querySelectorAll('.nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleSidebar(true);
+      });
+    });
+
+    // Formula Modal
+    const formulaModal = document.getElementById('formulaModal');
+    document.getElementById('openFormulaModal').addEventListener('click', () => {
+      formulaModal.classList.remove('hidden');
+      formulaModal.classList.add('flex');
+      typesetElement(formulaModal);
+    });
+    document.getElementById('closeFormulaModal').addEventListener('click', () => {
+      formulaModal.classList.add('hidden');
+      formulaModal.classList.remove('flex');
+    });
+    formulaModal.addEventListener('click', (e) => {
+      if (e.target === formulaModal) {
+        formulaModal.classList.add('hidden');
+        formulaModal.classList.remove('flex');
+      }
+    });
+
+    // Progress Tracking
+    const sections = ['ch1', 'ch2', 'ch3', 'ch4', 'sandbox-hub', 'graded-exercises', 'past-papers'];
+    let completedSections = JSON.parse(localStorage.getItem('elecCompleted') || '[]');
+
+    function updateProgressUI() {
+      const count = completedSections.length;
+      const pct = Math.round((count / sections.length) * 100);
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('globalProgressText').textContent = `${count}/${sections.length}`;
+
+      sections.forEach(sec => {
+        const isDone = completedSections.includes(sec);
+        const navLink = document.querySelector(`.nav-item[data-sec="${sec}"] .bookmark-dot`);
+        if (navLink) {
+          navLink.className = isDone
+            ? 'bookmark-dot w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/30'
+            : 'bookmark-dot w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700';
+        }
+        const btn = document.getElementById(`btn-${sec}`);
+        if (btn) {
+          btn.innerHTML = isDone ? '<span>✓ Completed</span>' : '<span>Mark Complete</span>';
+          btn.className = isDone
+            ? 'px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-sm transition'
+            : 'px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        }
+      });
+    }
+
+    function toggleComplete(sec) {
+      if (completedSections.includes(sec)) {
+        completedSections = completedSections.filter(s => s !== sec);
+      } else {
+        completedSections.push(sec);
+      }
+      localStorage.setItem('elecCompleted', JSON.stringify(completedSections));
+      updateProgressUI();
+    }
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      completedSections = [];
+      mcUserAnswers = {};
+      localStorage.removeItem('elecCompleted');
+      updateProgressUI();
+      renderMCQuestions();
+    });
+
+    // =========================================================================
+    // 2A. SIMULATION 1.1: ELECTROSTATIC CHARGING & DISCHARGING LAB
+    // =========================================================================
+    const chargingCanvas = document.getElementById('chargingLabCanvas');
+    const chCtx = chargingCanvas.getContext('2d');
+    let chWidth = 600, chHeight = 360;
+
+    let chargingTab = 'friction'; // 'friction' | 'sharing' | 'induction' | 'earthing'
+    let labAnimTime = 0;
+
+    // Mode 1: Friction State
+    let frictionState = {
+      material: 'polythene', // 'polythene' | 'perspex'
+      rubs: 0,               // 0 to 10
+      clothX: 0.45,          // normalized X on rod for interactive dragging
+      draggingCloth: false,
+      lastDragX: null,
+      dragAccum: 0,
+      sparks: []             // {x, y, vy, alpha, dir}
+    };
+
+    // Mode 2: Sharing (Conduction) State
+    let sharingState = {
+      q1Init: 6.0,
+      q2Init: 0.0,
+      q1Current: 6.0,
+      q2Current: 0.0,
+      touching: false,
+      sphereAX: 0.28,
+      sphereBX: 0.72,
+      flowPulse: 0
+    };
+
+    // Mode 3: Induction State
+    let inductionState = {
+      rodSign: 'pos', // 'pos' | 'neg'
+      step: 0,        // 0: neutral, 1: rod near (polarized), 2: earth closed, 3: earth opened, 4: rod removed
+      rodX: 0.08,
+      targetRodX: 0.08,
+      earthClosed: false,
+      sphereCharge: 0, // -4, 0, or +4 uC
+      electronFlowAnim: 0
+    };
+
+    // Mode 4: Discharging by Earthing State
+    let earthingState = {
+      initialSign: 'pos', // 'pos' | 'neg'
+      qCurrent: 6.0,
+      connected: false,
+      wireProgress: 0
+    };
+
+    function resizeChargingCanvas() {
+      const rect = chargingCanvas.parentElement.getBoundingClientRect();
+      chWidth = chargingCanvas.width = rect.width;
+      chHeight = chargingCanvas.height = rect.height;
+    }
+
+    function setChargingTab(tab) {
+      chargingTab = tab;
+      const tabs = [
+        { id: 'tabChargeFriction', ctrl: 'ctrlChargeFriction', key: 'friction', hint: 'Drag the woollen cloth back and forth across the rod or use the slider!' },
+        { id: 'tabChargeSharing', ctrl: 'ctrlChargeSharing', key: 'sharing', hint: 'Click "Bring Spheres Into Contact" to watch free electrons equalize potential!' },
+        { id: 'tabChargeInduction', ctrl: 'ctrlChargeInduction', key: 'induction', hint: 'Follow Steps 1 → 4 in sequence to permanently charge the sphere by induction.' },
+        { id: 'tabChargeEarthing', ctrl: 'ctrlChargeEarthing', key: 'earthing', hint: 'Click "Touch Earth Wire / Finger" to observe electron flow to/from Earth.' }
+      ];
+      tabs.forEach(t => {
+        const btn = document.getElementById(t.id);
+        const panel = document.getElementById(t.ctrl);
+        if (t.key === tab) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm transition';
+          panel.classList.remove('hidden');
+          document.getElementById('chargingCanvasHint').textContent = t.hint;
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    document.getElementById('tabChargeFriction').addEventListener('click', () => setChargingTab('friction'));
+    document.getElementById('tabChargeSharing').addEventListener('click', () => setChargingTab('sharing'));
+    document.getElementById('tabChargeInduction').addEventListener('click', () => setChargingTab('induction'));
+    document.getElementById('tabChargeEarthing').addEventListener('click', () => setChargingTab('earthing'));
+
+    // --- Mode 1 Event Listeners ---
+    function spawnFrictionParticles(count = 4) {
+      const gainsElectrons = frictionState.material === 'polythene';
+      for (let i = 0; i < count; i++) {
+        frictionState.sparks.push({
+          x: frictionState.clothX * chWidth + (Math.random() - 0.5) * 40,
+          y: chHeight * 0.48 + (Math.random() - 0.5) * 16,
+          vy: gainsElectrons ? 1.4 : -1.4, // down into rod for polythene, up into cloth for perspex
+          alpha: 1.0
+        });
+      }
+    }
+
+    document.getElementById('frictionRodSelect').addEventListener('change', (e) => {
+      frictionState.material = e.target.value;
+      frictionState.rubs = 0;
+      document.getElementById('sliderFrictionRub').value = 0;
+      document.getElementById('lblRubCount').textContent = '0 / 10 rubs';
+      const expEl = document.getElementById('frictionExplanation');
+      if (frictionState.material === 'polythene') {
+        expEl.innerHTML = '<strong>Triboelectric Series:</strong> Polythene has a higher electron affinity than wool. Rubbing transfers electrons from wool onto polythene, conserving total charge (<span class="math-var">Q</span><sub>total</sub> = 0).';
+      } else {
+        expEl.innerHTML = '<strong>Triboelectric Series:</strong> Wool has a higher electron affinity than perspex. Rubbing strips electrons off the perspex rod onto the wool, leaving perspex positively charged (<span class="math-var">Q</span><sub>total</sub> = 0).';
+      }
+    });
+
+    document.getElementById('sliderFrictionRub').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (val > frictionState.rubs) {
+        frictionState.clothX = 0.35 + (val % 2) * 0.25;
+        spawnFrictionParticles(5);
+      }
+      frictionState.rubs = val;
+      document.getElementById('lblRubCount').textContent = `${val} / 10 rubs`;
+    });
+
+    document.getElementById('btnRubOnce').addEventListener('click', () => {
+      if (frictionState.rubs < 10) {
+        frictionState.rubs++;
+        frictionState.clothX = frictionState.rubs % 2 === 1 ? 0.62 : 0.36;
+        document.getElementById('sliderFrictionRub').value = frictionState.rubs;
+        document.getElementById('lblRubCount').textContent = `${frictionState.rubs} / 10 rubs`;
+        spawnFrictionParticles(6);
+      }
+    });
+
+    document.getElementById('btnResetFriction').addEventListener('click', () => {
+      frictionState.rubs = 0;
+      frictionState.clothX = 0.48;
+      document.getElementById('sliderFrictionRub').value = 0;
+      document.getElementById('lblRubCount').textContent = '0 / 10 rubs';
+    });
+
+    // Drag cloth directly on canvas in Friction mode
+    chargingCanvas.addEventListener('mousedown', (e) => {
+      if (chargingTab !== 'friction') return;
+      const pos = getPointerPos(chargingCanvas, e);
+      frictionState.draggingCloth = true;
+      frictionState.lastDragX = pos.x;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!frictionState.draggingCloth || chargingTab !== 'friction') return;
+      const pos = getPointerPos(chargingCanvas, e);
+      frictionState.clothX = Math.min(0.75, Math.max(0.25, pos.x / chWidth));
+      if (frictionState.lastDragX !== null) {
+        frictionState.dragAccum += Math.abs(pos.x - frictionState.lastDragX);
+        if (frictionState.dragAccum > 42 && frictionState.rubs < 10) {
+          frictionState.dragAccum = 0;
+          frictionState.rubs++;
+          document.getElementById('sliderFrictionRub').value = frictionState.rubs;
+          document.getElementById('lblRubCount').textContent = `${frictionState.rubs} / 10 rubs`;
+          spawnFrictionParticles(5);
+        }
+      }
+      frictionState.lastDragX = pos.x;
+    });
+    window.addEventListener('mouseup', () => {
+      frictionState.draggingCloth = false;
+      frictionState.lastDragX = null;
+    });
+
+    // --- Mode 2 Event Listeners (Sharing) ---
+    function resetSharingFromSelects() {
+      sharingState.q1Init = parseFloat(document.getElementById('selectShareQ1').value);
+      sharingState.q2Init = parseFloat(document.getElementById('selectShareQ2').value);
+      sharingState.q1Current = sharingState.q1Init;
+      sharingState.q2Current = sharingState.q2Init;
+      sharingState.touching = false;
+      sharingState.flowPulse = 0;
+    }
+    document.getElementById('selectShareQ1').addEventListener('change', resetSharingFromSelects);
+    document.getElementById('selectShareQ2').addEventListener('change', resetSharingFromSelects);
+    document.getElementById('btnTouchSpheres').addEventListener('click', () => {
+      sharingState.touching = true;
+      sharingState.flowPulse = 1.0;
+    });
+    document.getElementById('btnSeparateSpheres').addEventListener('click', () => {
+      sharingState.touching = false;
+    });
+
+    // --- Mode 3 Event Listeners (Induction) ---
+    function setInductionStep(step) {
+      inductionState.step = step;
+      const desc = document.getElementById('inductionStepDesc');
+      const isPos = inductionState.rodSign === 'pos';
+
+      // Highlight active step button
+      ['btnInduceStep1', 'btnInduceStep2', 'btnInduceStep3', 'btnInduceStep4'].forEach((id, idx) => {
+        const btn = document.getElementById(id);
+        if (idx + 1 === step) {
+          btn.className = 'py-2 px-2.5 rounded-xl bg-blue-600 text-white font-semibold shadow-sm transition text-left';
+        } else if (idx + 1 < step) {
+          btn.className = 'py-2 px-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold transition text-left';
+        } else {
+          btn.className = 'py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition text-left';
+        }
+      });
+
+      if (step === 0) {
+        inductionState.targetRodX = 0.08;
+        inductionState.earthClosed = false;
+        inductionState.sphereCharge = 0;
+        desc.innerHTML = '<strong>Step 0:</strong> Neutral insulated metal sphere (<span class="math-var">Q</span><sub>net</sub> = 0). Click <em>Step 1</em> to bring the charged rod close without touching.';
+      } else if (step === 1) {
+        inductionState.targetRodX = 0.25;
+        inductionState.earthClosed = false;
+        inductionState.sphereCharge = 0;
+        desc.innerHTML = isPos
+          ? '<strong>Step 1 (Polarization):</strong> Free electrons in the metal sphere are attracted toward the left side near the + rod, leaving uncovered + ions on the right (<span class="math-var">Q</span><sub>net</sub> = 0).'
+          : '<strong>Step 1 (Polarization):</strong> Free electrons in the metal sphere are repelled to the far right side away from the &minus; rod, leaving uncovered + ions on the left (<span class="math-var">Q</span><sub>net</sub> = 0).';
+      } else if (step === 2) {
+        inductionState.targetRodX = 0.25;
+        inductionState.earthClosed = true;
+        inductionState.sphereCharge = isPos ? -4.0 : 4.0;
+        inductionState.electronFlowAnim = 1.0;
+        desc.innerHTML = isPos
+          ? '<strong>Step 2 (Earthing):</strong> Closing the Earth switch allows free electrons to flow <strong>from Earth into the sphere</strong>, neutralizing the positive right side!'
+          : '<strong>Step 2 (Earthing):</strong> Closing the Earth switch allows repelled free electrons to drain <strong>from the sphere into Earth</strong>!';
+      } else if (step === 3) {
+        inductionState.targetRodX = 0.25;
+        inductionState.earthClosed = false;
+        inductionState.sphereCharge = isPos ? -4.0 : 4.0;
+        desc.innerHTML = '<strong>Step 3 (Isolate):</strong> Opening the Earth switch while the rod is still nearby traps the net induced charge on the insulated sphere.';
+      } else if (step === 4) {
+        inductionState.targetRodX = 0.06;
+        inductionState.earthClosed = false;
+        inductionState.sphereCharge = isPos ? -4.0 : 4.0;
+        desc.innerHTML = isPos
+          ? '<strong>Step 4 (Complete!):</strong> Removing the + rod allows the excess electrons to spread uniformly over the sphere. The sphere is now permanently <strong>negatively charged (&minus;4.0 &mu;C)</strong>!'
+          : '<strong>Step 4 (Complete!):</strong> Removing the &minus; rod allows the net positive charge to spread uniformly. The sphere is now permanently <strong>positively charged (+4.0 &mu;C)</strong>!';
+      }
+    }
+
+    document.getElementById('selectInduceRod').addEventListener('change', (e) => {
+      inductionState.rodSign = e.target.value;
+      setInductionStep(0);
+    });
+    document.getElementById('btnInduceStep1').addEventListener('click', () => setInductionStep(1));
+    document.getElementById('btnInduceStep2').addEventListener('click', () => setInductionStep(2));
+    document.getElementById('btnInduceStep3').addEventListener('click', () => setInductionStep(3));
+    document.getElementById('btnInduceStep4').addEventListener('click', () => setInductionStep(4));
+    document.getElementById('btnResetInduction').addEventListener('click', () => setInductionStep(0));
+
+    // --- Mode 4 Event Listeners (Discharging by Earthing) ---
+    function resetEarthingMode() {
+      earthingState.initialSign = document.getElementById('selectEarthInitial').value;
+      earthingState.qCurrent = earthingState.initialSign === 'pos' ? 6.0 : -6.0;
+      earthingState.connected = false;
+      earthingState.wireProgress = 0;
+    }
+    document.getElementById('selectEarthInitial').addEventListener('change', resetEarthingMode);
+    document.getElementById('btnConnectEarth').addEventListener('click', () => {
+      earthingState.connected = true;
+    });
+    document.getElementById('btnRechargeDome').addEventListener('click', resetEarthingMode);
+
+    // Helper: Draw Earth Ground Symbol
+    function drawEarthSymbol(ctx, x, y, color = '#10b981') {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 16, y); ctx.lineTo(x + 16, y);
+      ctx.moveTo(x - 10, y + 6); ctx.lineTo(x + 10, y + 6);
+      ctx.moveTo(x - 4, y + 12); ctx.lineTo(x + 4, y + 12);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = 'bold 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('EARTH (0 V)', x, y + 25);
+    }
+
+    // Helper: Draw Insulating Stand
+    function drawInsulatingStand(ctx, x, topY, baseY) {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(x - 6, topY, 12, baseY - topY);
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(x - 34, baseY, 68, 12, 4);
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Insulating Stand', x, baseY + 24);
+    }
+
+    function drawChargingLab() {
+      chCtx.clearRect(0, 0, chWidth, chHeight);
+      labAnimTime += 0.04;
+
+      // Subtle lab grid
+      chCtx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      chCtx.lineWidth = 1;
+      for (let x = 0; x < chWidth; x += 32) {
+        chCtx.beginPath(); chCtx.moveTo(x, 0); chCtx.lineTo(x, chHeight); chCtx.stroke();
+      }
+      for (let y = 0; y < chHeight; y += 32) {
+        chCtx.beginPath(); chCtx.moveTo(0, y); chCtx.lineTo(chWidth, y); chCtx.stroke();
+      }
+
+      const telemetryEl = document.getElementById('chargeLabTelemetry');
+
+      // =======================================================================
+      // RENDER MODE 1: CHARGING BY FRICTION
+      // =======================================================================
+      if (chargingTab === 'friction') {
+        const isPoly = frictionState.material === 'polythene';
+        const qRod = (isPoly ? -0.5 : 0.5) * frictionState.rubs; // uC
+        const qCloth = -qRod;
+
+        const rodX = chWidth * 0.22;
+        const rodW = chWidth * 0.56;
+        const rodY = chHeight * 0.54;
+        const rodH = 34;
+
+        // Title Banner
+        chCtx.fillStyle = '#94a3b8';
+        chCtx.font = 'bold 11px Inter, sans-serif';
+        chCtx.textAlign = 'left';
+        chCtx.fillText(`CHARGING BY FRICTION: ${isPoly ? 'POLYTHENE' : 'PERSPEX'} ROD + WOOLLEN CLOTH`, 18, 24);
+
+        // Draw Insulating Rod
+        const rodGrad = chCtx.createLinearGradient(0, rodY, 0, rodY + rodH);
+        rodGrad.addColorStop(0, isPoly ? '#334155' : '#0284c7');
+        rodGrad.addColorStop(0.5, isPoly ? '#64748b' : '#38bdf8');
+        rodGrad.addColorStop(1, isPoly ? '#1e293b' : '#0369a1');
+        chCtx.fillStyle = rodGrad;
+        chCtx.beginPath();
+        chCtx.roundRect(rodX, rodY, rodW, rodH, 16);
+        chCtx.fill();
+        chCtx.strokeStyle = 'rgba(255,255,255,0.25)';
+        chCtx.lineWidth = 1.5;
+        chCtx.stroke();
+
+        // Draw Net Charges along Rod
+        const numCharges = frictionState.rubs;
+        for (let i = 0; i < numCharges; i++) {
+          const cx = rodX + 28 + (i / 9) * (rodW - 56);
+          const cy = rodY + rodH / 2;
+          chCtx.fillStyle = isPoly ? '#38bdf8' : '#fb7185';
+          chCtx.beginPath();
+          chCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+          chCtx.fill();
+          chCtx.fillStyle = '#0f172a';
+          chCtx.font = 'bold 12px JetBrains Mono, monospace';
+          chCtx.textAlign = 'center';
+          chCtx.textBaseline = 'middle';
+          chCtx.fillText(isPoly ? '−' : '+', cx, cy);
+        }
+
+        chCtx.fillStyle = '#e2e8f0';
+        chCtx.font = 'bold 11px JetBrains Mono, monospace';
+        chCtx.textAlign = 'center';
+        chCtx.fillText(`${isPoly ? 'Polythene' : 'Perspex'} Rod (Q = ${qRod >= 0 ? '+' : ''}${qRod.toFixed(1)} μC)`, rodX + rodW / 2, rodY + rodH + 22);
+
+        // Draw Woollen Cloth wrapped over Rod
+        const clothCenterX = frictionState.clothX * chWidth;
+        const clothW = 94;
+        const clothH = 54;
+        const clothY = rodY - 34;
+
+        chCtx.fillStyle = '#d97706';
+        chCtx.strokeStyle = '#fbbf24';
+        chCtx.lineWidth = 2;
+        chCtx.beginPath();
+        chCtx.roundRect(clothCenterX - clothW / 2, clothY, clothW, clothH, 14);
+        chCtx.fill();
+        chCtx.stroke();
+
+        chCtx.fillStyle = '#fef3c7';
+        chCtx.font = 'bold 10px Inter, sans-serif';
+        chCtx.fillText('Wool Cloth', clothCenterX, clothY + 15);
+        chCtx.font = 'bold 11px JetBrains Mono, monospace';
+        chCtx.fillText(`Q = ${qCloth >= 0 ? '+' : ''}${qCloth.toFixed(1)} μC`, clothCenterX, clothY + 34);
+
+        // Animate transferred electron particles
+        frictionState.sparks.forEach(sp => {
+          sp.y += sp.vy;
+          sp.alpha -= 0.025;
+          if (sp.alpha > 0) {
+            chCtx.fillStyle = `rgba(56, 189, 248, ${sp.alpha})`;
+            chCtx.beginPath();
+            chCtx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+            chCtx.fill();
+            chCtx.fillStyle = `rgba(255,255,255,${sp.alpha})`;
+            chCtx.font = 'bold 8px sans-serif';
+            chCtx.fillText('e⁻', sp.x, sp.y - 7);
+          }
+        });
+        frictionState.sparks = frictionState.sparks.filter(sp => sp.alpha > 0);
+
+        telemetryEl.innerHTML = `
+          <div class="flex justify-between"><span>Rod Charge (<span class="math-var">Q</span><sub>rod</sub>):</span><span class="font-bold ${qRod < 0 ? 'text-sky-500' : qRod > 0 ? 'text-rose-500' : 'text-slate-400'}">${qRod >= 0 ? '+' : ''}${qRod.toFixed(1)} μC</span></div>
+          <div class="flex justify-between"><span>Cloth Charge (<span class="math-var">Q</span><sub>cloth</sub>):</span><span class="font-bold ${qCloth < 0 ? 'text-sky-500' : qCloth > 0 ? 'text-rose-500' : 'text-slate-400'}">${qCloth >= 0 ? '+' : ''}${qCloth.toFixed(1)} μC</span></div>
+          <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700"><span>Net System Charge:</span><span class="font-bold text-emerald-500">0.0 μC (Conserved)</span></div>
+        `;
+      }
+
+      // =======================================================================
+      // RENDER MODE 2: CHARGING BY SHARING (CONDUCTION)
+      // =======================================================================
+      else if (chargingTab === 'sharing') {
+        const targetAX = sharingState.touching ? 0.415 : 0.30;
+        const targetBX = sharingState.touching ? 0.585 : 0.70;
+        sharingState.sphereAX += (targetAX - sharingState.sphereAX) * 0.12;
+        sharingState.sphereBX += (targetBX - sharingState.sphereBX) * 0.12;
+
+        const qEq = (sharingState.q1Init + sharingState.q2Init) / 2;
+        if (sharingState.touching && Math.abs(sharingState.sphereAX - 0.415) < 0.02) {
+          sharingState.q1Current += (qEq - sharingState.q1Current) * 0.12;
+          sharingState.q2Current += (qEq - sharingState.q2Current) * 0.12;
+        }
+
+        const ax = sharingState.sphereAX * chWidth;
+        const bx = sharingState.sphereBX * chWidth;
+        const cy = chHeight * 0.46;
+        const r = 44;
+
+        chCtx.fillStyle = '#94a3b8';
+        chCtx.font = 'bold 11px Inter, sans-serif';
+        chCtx.textAlign = 'left';
+        chCtx.fillText('CHARGING BY SHARING (CONDUCTION BETWEEN IDENTICAL CONDUCTORS)', 18, 24);
+
+        // Stands
+        drawInsulatingStand(chCtx, ax, cy + r, chHeight - 44);
+        drawInsulatingStand(chCtx, bx, cy + r, chHeight - 44);
+
+        // Draw Sphere A & Sphere B
+        [
+          { x: ax, q: sharingState.q1Current, label: 'Sphere A' },
+          { x: bx, q: sharingState.q2Current, label: 'Sphere B' }
+        ].forEach(sp => {
+          const isPos = sp.q > 0.05;
+          const isNeg = sp.q < -0.05;
+          const grad = chCtx.createRadialGradient(sp.x - 12, cy - 12, 4, sp.x, cy, r);
+          grad.addColorStop(0, isPos ? '#fda4af' : isNeg ? '#93c5fd' : '#cbd5e1');
+          grad.addColorStop(1, isPos ? '#e11d48' : isNeg ? '#2563eb' : '#475569');
+          chCtx.fillStyle = grad;
+          chCtx.beginPath();
+          chCtx.arc(sp.x, cy, r, 0, Math.PI * 2);
+          chCtx.fill();
+          chCtx.strokeStyle = '#ffffff';
+          chCtx.lineWidth = 2;
+          chCtx.stroke();
+
+          // Charge signs around rim
+          const count = Math.min(8, Math.round(Math.abs(sp.q)));
+          for (let i = 0; i < count; i++) {
+            const ang = (2 * Math.PI * i) / count + labAnimTime * 0.2;
+            const px = sp.x + Math.cos(ang) * (r - 12);
+            const py = cy + Math.sin(ang) * (r - 12);
+            chCtx.fillStyle = '#ffffff';
+            chCtx.font = 'bold 11px JetBrains Mono, monospace';
+            chCtx.textAlign = 'center';
+            chCtx.textBaseline = 'middle';
+            chCtx.fillText(isPos ? '+' : '−', px, py);
+          }
+
+          chCtx.fillStyle = '#f8fafc';
+          chCtx.font = 'bold 11px JetBrains Mono, monospace';
+          chCtx.textAlign = 'center';
+          chCtx.fillText(`${sp.label}: ${sp.q >= 0 ? '+' : ''}${sp.q.toFixed(2)} μC`, sp.x, cy - r - 14);
+        });
+
+        // Animate Electron Bridge Flow when touching and not yet equilibrated
+        if (sharingState.touching && Math.abs(sharingState.q1Current - qEq) > 0.05) {
+          const eMoveRight = sharingState.q1Init < sharingState.q2Init;
+          drawArrow(
+            chCtx,
+            eMoveRight ? ax + 10 : bx - 10,
+            cy - 58,
+            eMoveRight ? bx - 10 : ax + 10,
+            cy - 58,
+            '#38bdf8',
+            3
+          );
+          chCtx.fillStyle = '#38bdf8';
+          chCtx.font = 'bold 10px JetBrains Mono, monospace';
+          chCtx.textAlign = 'center';
+          chCtx.fillText('Free Electron (e⁻) Flow', (ax + bx) / 2, cy - 70);
+        }
+
+        const qTot = sharingState.q1Current + sharingState.q2Current;
+        telemetryEl.innerHTML = `
+          <div class="flex justify-between"><span>Sphere A (<span class="math-var">Q</span><sub>1</sub>):</span><span class="font-bold text-blue-500">${sharingState.q1Current >= 0 ? '+' : ''}${sharingState.q1Current.toFixed(2)} μC</span></div>
+          <div class="flex justify-between"><span>Sphere B (<span class="math-var">Q</span><sub>2</sub>):</span><span class="font-bold text-indigo-500">${sharingState.q2Current >= 0 ? '+' : ''}${sharingState.q2Current.toFixed(2)} μC</span></div>
+          <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700"><span>Total Charge (<span class="math-var">Q</span><sub>1</sub> + <span class="math-var">Q</span><sub>2</sub>):</span><span class="font-bold text-emerald-500">${qTot >= 0 ? '+' : ''}${qTot.toFixed(2)} μC</span></div>
+        `;
+      }
+
+      // =======================================================================
+      // RENDER MODE 3: CHARGING BY INDUCTION
+      // =======================================================================
+      else if (chargingTab === 'induction') {
+        inductionState.rodX += (inductionState.targetRodX - inductionState.rodX) * 0.12;
+        const isPosRod = inductionState.rodSign === 'pos';
+
+        chCtx.fillStyle = '#94a3b8';
+        chCtx.font = 'bold 11px Inter, sans-serif';
+        chCtx.textAlign = 'left';
+        chCtx.fillText(`CHARGING BY INDUCTION — STEP ${inductionState.step} OF 4`, 18, 24);
+
+        const sx = chWidth * 0.56;
+        const sy = chHeight * 0.46;
+        const sr = 48;
+
+        drawInsulatingStand(chCtx, sx, sy + sr, chHeight - 44);
+
+        // Draw Inducing Rod on Left
+        const rodW = 110;
+        const rodH = 28;
+        const rx = inductionState.rodX * chWidth - rodW / 2;
+        const ry = sy - rodH / 2;
+        chCtx.fillStyle = isPosRod ? '#e11d48' : '#2563eb';
+        chCtx.beginPath();
+        chCtx.roundRect(rx, ry, rodW, rodH, 10);
+        chCtx.fill();
+        chCtx.strokeStyle = '#ffffff';
+        chCtx.lineWidth = 1.5;
+        chCtx.stroke();
+
+        chCtx.fillStyle = '#ffffff';
+        chCtx.font = 'bold 12px JetBrains Mono, monospace';
+        chCtx.textAlign = 'center';
+        chCtx.textBaseline = 'middle';
+        chCtx.fillText(isPosRod ? '+ + + + +' : '− − − − −', rx + rodW / 2, ry + rodH / 2);
+
+        // Draw Insulated Metal Sphere
+        const qSph = inductionState.sphereCharge;
+        const sphGrad = chCtx.createRadialGradient(sx - 12, sy - 12, 4, sx, sy, sr);
+        sphGrad.addColorStop(0, qSph > 0 ? '#fda4af' : qSph < 0 ? '#93c5fd' : '#cbd5e1');
+        sphGrad.addColorStop(1, qSph > 0 ? '#be123c' : qSph < 0 ? '#1d4ed8' : '#475569');
+        chCtx.fillStyle = sphGrad;
+        chCtx.beginPath();
+        chCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+        chCtx.fill();
+        chCtx.strokeStyle = '#ffffff';
+        chCtx.lineWidth = 2;
+        chCtx.stroke();
+
+        // Render Charge Distribution on Sphere according to Step
+        chCtx.font = 'bold 12px JetBrains Mono, monospace';
+        chCtx.textAlign = 'center';
+        chCtx.textBaseline = 'middle';
+
+        if (inductionState.step === 1) {
+          for (let i = -1; i <= 1; i++) {
+            chCtx.fillStyle = isPosRod ? '#38bdf8' : '#fb7185';
+            chCtx.fillText(isPosRod ? '−' : '+', sx - 28, sy + i * 16);
+            chCtx.fillStyle = isPosRod ? '#fb7185' : '#38bdf8';
+            chCtx.fillText(isPosRod ? '+' : '−', sx + 28, sy + i * 16);
+          }
+        } else if (inductionState.step === 2 || inductionState.step === 3) {
+          for (let i = -1; i <= 1; i++) {
+            chCtx.fillStyle = isPosRod ? '#38bdf8' : '#fb7185';
+            chCtx.fillText(isPosRod ? '−' : '+', sx - 28, sy + i * 16);
+          }
+        } else if (inductionState.step === 4) {
+          for (let i = 0; i < 6; i++) {
+            const ang = (2 * Math.PI * i) / 6;
+            chCtx.fillStyle = '#ffffff';
+            chCtx.fillText(isPosRod ? '−' : '+', sx + Math.cos(ang) * 30, sy + Math.sin(ang) * 30);
+          }
+        }
+
+        // Earth Wire & Switch on Right of Sphere
+        const earthX = sx + sr + 75;
+        const earthY = sy + 55;
+        chCtx.strokeStyle = '#10b981';
+        chCtx.lineWidth = 2.5;
+        chCtx.beginPath();
+        chCtx.moveTo(sx + sr, sy);
+        chCtx.lineTo(sx + sr + 24, sy);
+        if (inductionState.earthClosed) {
+          chCtx.lineTo(earthX, sy);
+        } else {
+          chCtx.lineTo(sx + sr + 52, sy - 18);
+          chCtx.moveTo(sx + sr + 55, sy);
+          chCtx.lineTo(earthX, sy);
+        }
+        chCtx.lineTo(earthX, earthY);
+        chCtx.stroke();
+        drawEarthSymbol(chCtx, earthX, earthY);
+
+        // Animate Electron Flow Arrow during Step 2
+        if (inductionState.step === 2) {
+          if (isPosRod) {
+            drawArrow(chCtx, earthX - 8, sy - 16, sx + sr + 10, sy - 16, '#38bdf8', 2.5);
+            chCtx.fillStyle = '#38bdf8';
+            chCtx.font = 'bold 10px JetBrains Mono, monospace';
+            chCtx.fillText('e⁻ from Earth', (sx + sr + earthX) / 2, sy - 28);
+          } else {
+            drawArrow(chCtx, sx + sr + 10, sy - 16, earthX - 8, sy - 16, '#38bdf8', 2.5);
+            chCtx.fillStyle = '#38bdf8';
+            chCtx.font = 'bold 10px JetBrains Mono, monospace';
+            chCtx.fillText('e⁻ to Earth', (sx + sr + earthX) / 2, sy - 28);
+          }
+        }
+
+        telemetryEl.innerHTML = `
+          <div class="flex justify-between"><span>Earth Switch:</span><span class="font-bold ${inductionState.earthClosed ? 'text-emerald-500' : 'text-slate-400'}">${inductionState.earthClosed ? 'CLOSED (Earthed)' : 'OPEN (Insulated)'}</span></div>
+          <div class="flex justify-between"><span>Sphere Net Charge (<span class="math-var">Q</span><sub>net</sub>):</span><span class="font-bold ${qSph < 0 ? 'text-sky-500' : qSph > 0 ? 'text-rose-500' : 'text-slate-400'}">${qSph >= 0 ? '+' : ''}${qSph.toFixed(1)} μC</span></div>
+        `;
+      }
+
+      // =======================================================================
+      // RENDER MODE 4: DISCHARGING BY EARTHING
+      // =======================================================================
+      else if (chargingTab === 'earthing') {
+        const isInitialPos = earthingState.initialSign === 'pos';
+        if (earthingState.connected) {
+          earthingState.wireProgress = Math.min(1, earthingState.wireProgress + 0.08);
+          if (earthingState.wireProgress > 0.9) {
+            earthingState.qCurrent *= 0.92;
+            if (Math.abs(earthingState.qCurrent) < 0.04) earthingState.qCurrent = 0;
+          }
+        }
+
+        const dx = chWidth * 0.42;
+        const dy = chHeight * 0.46;
+        const dr = 52;
+
+        chCtx.fillStyle = '#94a3b8';
+        chCtx.font = 'bold 11px Inter, sans-serif';
+        chCtx.textAlign = 'left';
+        chCtx.fillText('DISCHARGING A CONDUCTOR BY EARTHING', 18, 24);
+
+        drawInsulatingStand(chCtx, dx, dy + dr, chHeight - 44);
+
+        // Dome Sphere
+        const q = earthingState.qCurrent;
+        const domeGrad = chCtx.createRadialGradient(dx - 14, dy - 14, 5, dx, dy, dr);
+        domeGrad.addColorStop(0, q > 0.1 ? '#fda4af' : q < -0.1 ? '#93c5fd' : '#cbd5e1');
+        domeGrad.addColorStop(1, q > 0.1 ? '#e11d48' : q < -0.1 ? '#2563eb' : '#475569');
+        chCtx.fillStyle = domeGrad;
+        chCtx.beginPath();
+        chCtx.arc(dx, dy, dr, 0, Math.PI * 2);
+        chCtx.fill();
+        chCtx.strokeStyle = '#ffffff';
+        chCtx.lineWidth = 2;
+        chCtx.stroke();
+
+        // Charges on Dome
+        const cCount = Math.round(Math.abs(q) * 1.3);
+        for (let i = 0; i < cCount; i++) {
+          const ang = (2 * Math.PI * i) / Math.max(1, cCount) + labAnimTime * 0.25;
+          chCtx.fillStyle = '#ffffff';
+          chCtx.font = 'bold 12px JetBrains Mono, monospace';
+          chCtx.textAlign = 'center';
+          chCtx.textBaseline = 'middle';
+          chCtx.fillText(q > 0 ? '+' : '−', dx + Math.cos(ang) * (dr - 13), dy + Math.sin(ang) * (dr - 13));
+        }
+
+        // Earth Electrode on Right
+        const earthX = chWidth * 0.78;
+        const earthY = dy + 55;
+        drawEarthSymbol(chCtx, earthX, earthY);
+
+        // Connecting Wire from Earth to Dome
+        const startX = earthX;
+        const endX = dx + dr;
+        const curX = startX + (endX - startX) * (earthingState.connected ? earthingState.wireProgress : 0.25);
+
+        chCtx.strokeStyle = '#10b981';
+        chCtx.lineWidth = 3;
+        chCtx.beginPath();
+        chCtx.moveTo(earthX, earthY);
+        chCtx.lineTo(earthX, dy);
+        chCtx.lineTo(curX, dy);
+        chCtx.stroke();
+
+        // Active Electron Flow Animation while discharging
+        if (earthingState.connected && Math.abs(q) > 0.08) {
+          if (isInitialPos) {
+            drawArrow(chCtx, earthX - 12, dy - 18, dx + dr + 12, dy - 18, '#38bdf8', 3);
+            chCtx.fillStyle = '#38bdf8';
+            chCtx.font = 'bold 10px JetBrains Mono, monospace';
+            chCtx.textAlign = 'center';
+            chCtx.fillText('e⁻ flow from Earth → Dome', (dx + dr + earthX) / 2, dy - 30);
+          } else {
+            drawArrow(chCtx, dx + dr + 12, dy - 18, earthX - 12, dy - 18, '#38bdf8', 3);
+            chCtx.fillStyle = '#38bdf8';
+            chCtx.font = 'bold 10px JetBrains Mono, monospace';
+            chCtx.textAlign = 'center';
+            chCtx.fillText('e⁻ flow from Dome → Earth', (dx + dr + earthX) / 2, dy - 30);
+          }
+        } else if (earthingState.connected && Math.abs(q) <= 0.08) {
+          chCtx.fillStyle = '#34d399';
+          chCtx.font = 'bold 11px JetBrains Mono, monospace';
+          chCtx.textAlign = 'center';
+          chCtx.fillText('✓ NEUTRALIZED (Q = 0, V = 0 V)', dx, dy - dr - 16);
+        }
+
+        const estPotentialKV = q * 15; // illustrative kV scale for 10cm dome
+        telemetryEl.innerHTML = `
+          <div class="flex justify-between"><span>Dome Charge (<span class="math-var">Q</span>):</span><span class="font-bold ${q > 0.05 ? 'text-rose-500' : q < -0.05 ? 'text-sky-500' : 'text-emerald-500'}">${q >= 0 ? '+' : ''}${q.toFixed(2)} μC</span></div>
+          <div class="flex justify-between"><span>Dome Potential (<span class="math-var">V</span>):</span><span class="font-bold text-amber-500">${estPotentialKV >= 0 ? '+' : ''}${estPotentialKV.toFixed(1)} kV</span></div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 2B. SIMULATION 1.2: ELECTROSTATICS & COULOMB SANDBOX
+    // =========================================================================
+    const electroCanvas = document.getElementById('electroCanvas');
+    const eCtx = electroCanvas.getContext('2d');
+    let eWidth = 600, eHeight = 360;
+
+    // Charges in microCoulombs; 100 px = 0.10 m scale
+    let sourceCharges = [
+      { x: 0.32, y: 0.50, q: 2.0 },
+      { x: 0.68, y: 0.50, q: -2.0 }
+    ];
+    let testCharge = { x: 0.50, y: 0.34, q: 1.0 }; // +1 uC
+    let draggingObj = null;
+
+    function resizeElectroCanvas() {
+      const rect = electroCanvas.parentElement.getBoundingClientRect();
+      eWidth = electroCanvas.width = rect.width;
+      eHeight = electroCanvas.height = rect.height;
+    }
+
+    function getFieldAt(px, py) {
+      const k = 8.99e9;
+      let Ex = 0, Ey = 0;
+      for (const c of sourceCharges) {
+        const cx = c.x * eWidth;
+        const cy = c.y * eHeight;
+        const dx = px - cx;
+        const dy = py - cy;
+        const rPx = Math.hypot(dx, dy);
+        if (rPx < 14) continue;
+        const rM = rPx / 800; // 800 px = 1 m
+        const Q = c.q * 1e-6;
+        const E = (k * Q) / (rM * rM);
+        Ex += E * (dx / rPx);
+        Ey += E * (dy / rPx);
+      }
+      return { Ex, Ey };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2) {
+      const headLen = 8;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawElectrostatics() {
+      eCtx.clearRect(0, 0, eWidth, eHeight);
+
+      // Subtle coordinate grid
+      eCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      eCtx.lineWidth = 1;
+      for (let x = 0; x < eWidth; x += 36) {
+        eCtx.beginPath(); eCtx.moveTo(x, 0); eCtx.lineTo(x, eHeight); eCtx.stroke();
+      }
+      for (let y = 0; y < eHeight; y += 36) {
+        eCtx.beginPath(); eCtx.moveTo(0, y); eCtx.lineTo(eWidth, y); eCtx.stroke();
+      }
+
+      const showVectors = document.getElementById('toggleFieldVectors').checked;
+      const showLines = document.getElementById('toggleFieldLines').checked;
+      const showTest = document.getElementById('toggleTestCharge').checked;
+
+      // 1. Electric Field Vector Grid
+      if (showVectors) {
+        const step = 42;
+        for (let gx = 24; gx < eWidth - 10; gx += step) {
+          for (let gy = 24; gy < eHeight - 10; gy += step) {
+            const { Ex, Ey } = getFieldAt(gx, gy);
+            const mag = Math.hypot(Ex, Ey);
+            if (mag < 1e3) continue;
+            const ux = Ex / mag;
+            const uy = Ey / mag;
+            const alpha = Math.min(0.75, Math.max(0.15, Math.log10(mag) / 7));
+            drawArrow(eCtx, gx - ux * 8, gy - uy * 8, gx + ux * 10, gy + uy * 10, `rgba(96, 165, 250, ${alpha})`, 1.3);
+          }
+        }
+      }
+
+      // 2. Electric Field Streamlines
+      if (showLines) {
+        eCtx.lineWidth = 1.5;
+        sourceCharges.forEach(c => {
+          const dir = c.q >= 0 ? 1 : -1;
+          const numLines = 12;
+          const cx = c.x * eWidth;
+          const cy = c.y * eHeight;
+          for (let i = 0; i < numLines; i++) {
+            const angle = (2 * Math.PI * i) / numLines;
+            let sx = cx + Math.cos(angle) * 18;
+            let sy = cy + Math.sin(angle) * 18;
+            eCtx.beginPath();
+            eCtx.moveTo(sx, sy);
+            eCtx.strokeStyle = c.q >= 0 ? 'rgba(244, 63, 94, 0.45)' : 'rgba(56, 189, 248, 0.45)';
+            for (let s = 0; s < 95; s++) {
+              const { Ex, Ey } = getFieldAt(sx, sy);
+              const mag = Math.hypot(Ex, Ey);
+              if (mag < 500) break;
+              sx += dir * (Ex / mag) * 6;
+              sy += dir * (Ey / mag) * 6;
+              if (sx < 0 || sx > eWidth || sy < 0 || sy > eHeight) break;
+              let hitOther = false;
+              for (const other of sourceCharges) {
+                if (other === c) continue;
+                if (Math.hypot(sx - other.x * eWidth, sy - other.y * eHeight) < 16) hitOther = true;
+              }
+              eCtx.lineTo(sx, sy);
+              if (hitOther) break;
+            }
+            eCtx.stroke();
+          }
+        });
+      }
+
+      // 3. Draw Source Charges
+      sourceCharges.forEach(c => {
+        const cx = c.x * eWidth;
+        const cy = c.y * eHeight;
+        const isPos = c.q > 0;
+        const grad = eCtx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 18);
+        grad.addColorStop(0, isPos ? '#fda4af' : '#93c5fd');
+        grad.addColorStop(1, isPos ? '#e11d48' : '#2563eb');
+        eCtx.fillStyle = grad;
+        eCtx.beginPath();
+        eCtx.arc(cx, cy, 16, 0, Math.PI * 2);
+        eCtx.fill();
+        eCtx.strokeStyle = '#ffffff';
+        eCtx.lineWidth = 2;
+        eCtx.stroke();
+
+        eCtx.fillStyle = '#ffffff';
+        eCtx.font = 'bold 11px Inter, sans-serif';
+        eCtx.textAlign = 'center';
+        eCtx.textBaseline = 'middle';
+        eCtx.fillText(isPos ? '+2 μC' : '−2 μC', cx, cy);
+      });
+
+      // 4. Test Charge & Live Force Readout
+      if (showTest) {
+        const tx = testCharge.x * eWidth;
+        const ty = testCharge.y * eHeight;
+        const { Ex, Ey } = getFieldAt(tx, ty);
+        const q0 = testCharge.q * 1e-6;
+        const Fx = Ex * q0;
+        const Fy = Ey * q0;
+        const Fmag = Math.hypot(Fx, Fy);
+        const Emag = Math.hypot(Ex, Ey);
+
+        document.getElementById('readoutFx').textContent = `${Fx.toFixed(3)} N`;
+        document.getElementById('readoutFy').textContent = `${(-Fy).toFixed(3)} N`;
+        document.getElementById('readoutFmag').textContent = `${Fmag.toFixed(3)} N`;
+        document.getElementById('readoutEmag').textContent = `${(Emag / 1000).toFixed(1)} kN/C`;
+
+        if (Fmag > 0.005) {
+          const arrowLen = Math.min(85, Math.max(22, Fmag * 45));
+          const ux = Fx / Fmag;
+          const uy = Fy / Fmag;
+          drawArrow(eCtx, tx, ty, tx + ux * arrowLen, ty + uy * arrowLen, '#fbbf24', 3);
+        }
+
+        eCtx.fillStyle = '#f59e0b';
+        eCtx.beginPath();
+        eCtx.arc(tx, ty, 10, 0, Math.PI * 2);
+        eCtx.fill();
+        eCtx.strokeStyle = '#fef3c7';
+        eCtx.lineWidth = 2;
+        eCtx.stroke();
+        eCtx.fillStyle = '#0f172a';
+        eCtx.font = 'bold 10px Inter, sans-serif';
+        eCtx.textAlign = 'center';
+        eCtx.textBaseline = 'middle';
+        eCtx.fillText('q₀', tx, ty);
+      }
+    }
+
+    function getPointerPos(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDragElectro(evt) {
+      const pos = getPointerPos(electroCanvas, evt);
+      if (document.getElementById('toggleTestCharge').checked) {
+        if (Math.hypot(pos.x - testCharge.x * eWidth, pos.y - testCharge.y * eHeight) < 22) {
+          draggingObj = testCharge;
+          return;
+        }
+      }
+      for (const c of sourceCharges) {
+        if (Math.hypot(pos.x - c.x * eWidth, pos.y - c.y * eHeight) < 24) {
+          draggingObj = c;
+          return;
+        }
+      }
+    }
+    function moveDragElectro(evt) {
+      if (!draggingObj) return;
+      evt.preventDefault();
+      const pos = getPointerPos(electroCanvas, evt);
+      draggingObj.x = Math.min(0.95, Math.max(0.05, pos.x / eWidth));
+      draggingObj.y = Math.min(0.92, Math.max(0.08, pos.y / eHeight));
+    }
+    function endDragElectro() { draggingObj = null; }
+
+    electroCanvas.addEventListener('mousedown', startDragElectro);
+    window.addEventListener('mousemove', moveDragElectro);
+    window.addEventListener('mouseup', endDragElectro);
+    electroCanvas.addEventListener('touchstart', startDragElectro, { passive: false });
+    window.addEventListener('touchmove', moveDragElectro, { passive: false });
+    window.addEventListener('touchend', endDragElectro);
+
+    document.getElementById('addPosChargeBtn').addEventListener('click', () => {
+      if (sourceCharges.length < 6) sourceCharges.push({ x: 0.25 + Math.random() * 0.5, y: 0.25 + Math.random() * 0.5, q: 2.0 });
+    });
+    document.getElementById('addNegChargeBtn').addEventListener('click', () => {
+      if (sourceCharges.length < 6) sourceCharges.push({ x: 0.25 + Math.random() * 0.5, y: 0.25 + Math.random() * 0.5, q: -2.0 });
+    });
+    document.getElementById('resetChargesBtn').addEventListener('click', () => {
+      sourceCharges = [{ x: 0.32, y: 0.50, q: 2.0 }, { x: 0.68, y: 0.50, q: -2.0 }];
+      testCharge = { x: 0.50, y: 0.34, q: 1.0 };
+    });
+
+    // =========================================================================
+    // 3. SIMULATION 2: WIRE RESISTIVITY & OHM'S LAW LAB
+    // =========================================================================
+    const wireCanvas = document.getElementById('wireLabCanvas');
+    const wCtx = wireCanvas.getContext('2d');
+    let wWidth = 600, wHeight = 320;
+
+    const materials = {
+      copper: { rho: 1.68e-8, color: '#f97316', name: 'Copper' },
+      tungsten: { rho: 5.60e-8, color: '#94a3b8', name: 'Tungsten' },
+      nichrome: { rho: 1.10e-6, color: '#a855f7', name: 'Nichrome' },
+      carbon: { rho: 3.50e-5, color: '#475569', name: 'Carbon' }
+    };
+
+    let electrons = Array.from({ length: 45 }, () => ({
+      x: Math.random(),
+      y: (Math.random() - 0.5) * 0.78
+    }));
+
+    function resizeWireCanvas() {
+      const rect = wireCanvas.parentElement.getBoundingClientRect();
+      wWidth = wireCanvas.width = rect.width;
+      wHeight = wireCanvas.height = rect.height;
+    }
+
+    function getWireParams() {
+      const matKey = document.getElementById('wireMaterialSelect').value;
+      const mat = materials[matKey];
+      const L = parseFloat(document.getElementById('sliderWireL').value);
+      const A_mm2 = parseFloat(document.getElementById('sliderWireA').value);
+      const V = parseFloat(document.getElementById('sliderWireV').value);
+      const A = A_mm2 * 1e-6;
+      const R = (mat.rho * L) / A;
+      const I = R > 0 ? V / R : 0;
+      const P = V * I;
+      return { mat, L, A_mm2, V, R, I, P };
+    }
+
+    function updateWireReadouts() {
+      const { L, A_mm2, V, R, I, P } = getWireParams();
+      document.getElementById('valWireL').textContent = `${L.toFixed(1)} m`;
+      document.getElementById('valWireA').textContent = `${A_mm2.toFixed(2)} mm²`;
+      document.getElementById('valWireV').textContent = `${V.toFixed(1)} V`;
+
+      document.getElementById('meterR').textContent = R >= 1000 ? `${(R / 1000).toFixed(2)} kΩ` : `${R.toFixed(2)} Ω`;
+      document.getElementById('meterI').textContent = I < 0.01 && I > 0 ? `${(I * 1000).toFixed(1)} mA` : `${I.toFixed(2)} A`;
+      document.getElementById('meterP').textContent = P < 0.1 && P > 0 ? `${(P * 1000).toFixed(0)} mW` : `${P.toFixed(2)} W`;
+    }
+
+    ['wireMaterialSelect', 'sliderWireL', 'sliderWireA', 'sliderWireV'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateWireReadouts);
+    });
+
+    function drawWireLab() {
+      wCtx.clearRect(0, 0, wWidth, wHeight);
+      const { mat, L, A_mm2, V, R, I } = getWireParams();
+
+      const splitX = wWidth * 0.56;
+
+      wCtx.fillStyle = '#94a3b8';
+      wCtx.font = 'bold 11px Inter, sans-serif';
+      wCtx.textAlign = 'left';
+      wCtx.fillText(`CONDUCTOR: ${mat.name.toUpperCase()} (Electron Drift vᵈ ∝ I)`, 16, 22);
+
+      const maxWireW = splitX - 60;
+      const wirePxW = (L / 5.0) * (maxWireW * 0.72) + maxWireW * 0.25;
+      const wirePxH = 22 + (A_mm2 / 2.0) * 58;
+      const wireX = 24 + (maxWireW - wirePxW) / 2;
+      const wireY = wHeight * 0.48 - wirePxH / 2;
+
+      wCtx.strokeStyle = '#64748b';
+      wCtx.lineWidth = 4;
+      wCtx.beginPath();
+      wCtx.moveTo(12, wHeight * 0.48);
+      wCtx.lineTo(wireX, wHeight * 0.48);
+      wCtx.moveTo(wireX + wirePxW, wHeight * 0.48);
+      wCtx.lineTo(splitX - 16, wHeight * 0.48);
+      wCtx.stroke();
+
+      const cylGrad = wCtx.createLinearGradient(0, wireY, 0, wireY + wirePxH);
+      cylGrad.addColorStop(0, '#1e293b');
+      cylGrad.addColorStop(0.5, mat.color);
+      cylGrad.addColorStop(1, '#0f172a');
+      wCtx.fillStyle = cylGrad;
+      wCtx.beginPath();
+      wCtx.roundRect(wireX, wireY, wirePxW, wirePxH, 10);
+      wCtx.fill();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.25)';
+      wCtx.lineWidth = 1.5;
+      wCtx.stroke();
+
+      const driftSpeed = Math.min(0.025, I * 0.0035);
+      wCtx.fillStyle = '#38bdf8';
+      electrons.forEach(el => {
+        el.x += driftSpeed;
+        if (el.x > 1) el.x -= 1;
+        const ex = wireX + 8 + el.x * (wirePxW - 16);
+        const ey = wireY + wirePxH / 2 + el.y * (wirePxH * 0.75);
+        wCtx.beginPath();
+        wCtx.arc(ex, ey, 3, 0, Math.PI * 2);
+        wCtx.fill();
+      });
+
+      wCtx.fillStyle = '#cbd5e1';
+      wCtx.font = '11px JetBrains Mono, monospace';
+      wCtx.textAlign = 'center';
+      wCtx.fillText(`L = ${L.toFixed(1)} m`, wireX + wirePxW / 2, wireY + wirePxH + 18);
+      wCtx.fillText(`A = ${A_mm2.toFixed(2)} mm²`, wireX + wirePxW / 2, wireY - 10);
+
+      wCtx.fillStyle = '#f43f5e';
+      wCtx.fillText('− (e⁻ source)', 46, wHeight - 18);
+      wCtx.fillStyle = '#3b82f6';
+      wCtx.fillText('+ (High V)', splitX - 48, wHeight - 18);
+
+      wCtx.strokeStyle = '#1e293b';
+      wCtx.lineWidth = 2;
+      wCtx.beginPath();
+      wCtx.moveTo(splitX, 12);
+      wCtx.lineTo(splitX, wHeight - 12);
+      wCtx.stroke();
+
+      const gx0 = splitX + 42;
+      const gy0 = wHeight - 38;
+      const gw = wWidth - gx0 - 22;
+      const gh = wHeight - 72;
+
+      wCtx.fillStyle = '#94a3b8';
+      wCtx.font = 'bold 11px Inter, sans-serif';
+      wCtx.textAlign = 'left';
+      wCtx.fillText('OHMIC I–V GRAPH (Slope = 1 / R)', splitX + 16, 22);
+
+      wCtx.strokeStyle = '#64748b';
+      wCtx.lineWidth = 1.5;
+      wCtx.beginPath();
+      wCtx.moveTo(gx0, gy0 - gh);
+      wCtx.lineTo(gx0, gy0);
+      wCtx.lineTo(gx0 + gw, gy0);
+      wCtx.stroke();
+
+      wCtx.fillStyle = '#94a3b8';
+      wCtx.font = '10px JetBrains Mono, monospace';
+      wCtx.textAlign = 'center';
+      wCtx.fillText('Voltage V (12 V max)', gx0 + gw / 2, gy0 + 24);
+      wCtx.save();
+      wCtx.translate(gx0 - 26, gy0 - gh / 2);
+      wCtx.rotate(-Math.PI / 2);
+      wCtx.fillText('Current I (A)', 0, 0);
+      wCtx.restore();
+
+      const iAt12 = 12 / R;
+      const yMax = Math.max(2.0, Math.ceil(iAt12 * 1.15));
+      const endX = gx0 + gw;
+      const endY = gy0 - Math.min(gh, (iAt12 / yMax) * gh);
+
+      wCtx.strokeStyle = '#10b981';
+      wCtx.lineWidth = 2.5;
+      wCtx.beginPath();
+      wCtx.moveTo(gx0, gy0);
+      wCtx.lineTo(endX, endY);
+      wCtx.stroke();
+
+      const curX = gx0 + (V / 12) * gw;
+      const curY = gy0 - Math.min(gh, (I / yMax) * gh);
+      wCtx.fillStyle = '#fbbf24';
+      wCtx.beginPath();
+      wCtx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.fillStyle = '#fef3c7';
+      wCtx.font = '10px JetBrains Mono, monospace';
+      wCtx.textAlign = 'left';
+      wCtx.fillText(`(${V.toFixed(1)} V, ${I.toFixed(2)} A)`, Math.min(curX + 8, gx0 + gw - 85), Math.max(curY - 8, 36));
+    }
+
+    // =========================================================================
+    // 4. SIMULATION 3: CIRCUIT NETWORK & POTENTIAL DIVIDER LAB
+    // =========================================================================
+    const circuitCanvas = document.getElementById('circuitCanvas');
+    const cCtx = circuitCanvas.getContext('2d');
+    let cWidth = 600, cHeight = 320;
+    let circuitMode = 'network';
+    let chargePhase = 0;
+
+    function resizeCircuitCanvas() {
+      const rect = circuitCanvas.parentElement.getBoundingClientRect();
+      cWidth = circuitCanvas.width = rect.width;
+      cHeight = circuitCanvas.height = rect.height;
+    }
+
+    document.getElementById('modeNetworkBtn').addEventListener('click', () => {
+      circuitMode = 'network';
+      document.getElementById('controlsNetwork').classList.remove('hidden');
+      document.getElementById('controlsDivider').classList.add('hidden');
+      document.getElementById('modeNetworkBtn').className = 'px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
+      document.getElementById('modeDividerBtn').className = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition';
+    });
+
+    document.getElementById('modeDividerBtn').addEventListener('click', () => {
+      circuitMode = 'divider';
+      document.getElementById('controlsDivider').classList.remove('hidden');
+      document.getElementById('controlsNetwork').classList.add('hidden');
+      document.getElementById('modeDividerBtn').className = 'px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
+      document.getElementById('modeNetworkBtn').className = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition';
+    });
+
+    function computeCircuitState() {
+      if (circuitMode === 'network') {
+        const topo = document.getElementById('circuitTopology').value;
+        const emf = parseFloat(document.getElementById('sliderEmf').value);
+        const rInt = parseFloat(document.getElementById('sliderInternalR').value);
+        const R1 = parseFloat(document.getElementById('sliderNetR1').value);
+        const R2 = parseFloat(document.getElementById('sliderNetR2').value);
+
+        document.getElementById('lblCellEr').innerHTML = `${emf.toFixed(1)} V, <span class="math-var">r</span> = ${rInt.toFixed(1)} Ω`;
+        document.getElementById('lblNetR1').textContent = `${R1.toFixed(1)} Ω`;
+        document.getElementById('lblNetR2').textContent = `${R2.toFixed(1)} Ω`;
+
+        const Req = topo === 'series' ? (R1 + R2) : ((R1 * R2) / (R1 + R2));
+        const Itot = emf / (Req + rInt);
+        const Vterm = emf - Itot * rInt;
+        const I1 = topo === 'series' ? Itot : Vterm / R1;
+        const I2 = topo === 'series' ? Itot : Vterm / R2;
+
+        document.getElementById('networkSummary').innerHTML = `
+          <div class="flex justify-between"><span>External <span class="math-var">R</span><sub>eq</sub>:</span><span class="font-bold text-blue-500">${Req.toFixed(2)} Ω</span></div>
+          <div class="flex justify-between"><span>Main Current <span class="math-var">I</span>:</span><span class="font-bold text-emerald-500">${Itot.toFixed(2)} A</span></div>
+          <div class="flex justify-between"><span>Terminal <span class="math-var">V</span> (<span class="math-var">E</span> &minus; <span class="math-var">Ir</span>):</span><span class="font-bold text-amber-500">${Vterm.toFixed(2)} V</span></div>
+          <div class="flex justify-between text-[11px] text-slate-400"><span>Branch Currents:</span><span><span class="math-var">I</span><sub>1</sub> = ${I1.toFixed(2)} A, <span class="math-var">I</span><sub>2</sub> = ${I2.toFixed(2)} A</span></div>
+        `;
+        return { topo, emf, rInt, R1, R2, Req, Itot, Vterm, I1, I2 };
+      } else {
+        const sensor = document.getElementById('sensorTypeSelect').value;
+        const stim = parseFloat(document.getElementById('sliderStimulus').value);
+        const R1 = parseFloat(document.getElementById('sliderDivR1').value);
+        document.getElementById('sensorStimulusLabel').textContent = sensor === 'ldr' ? 'Light Intensity' : 'Temperature';
+        document.getElementById('lblStimulus').textContent = sensor === 'ldr' ? `${stim}% Lux` : `${stim} °C`;
+        document.getElementById('lblDivR1').textContent = `${R1.toFixed(1)} kΩ`;
+
+        const R2 = +(25 * Math.exp(-0.032 * stim) + 0.5).toFixed(2);
+        const Vin = 9.0;
+        const Vout = (R2 / (R1 + R2)) * Vin;
+        const relayOn = Vout >= 6.0;
+
+        document.getElementById('dividerSummary').innerHTML = `
+          <div class="flex justify-between"><span>Sensor Resistance <span class="math-var">R</span><sub>2</sub>:</span><span class="font-bold text-purple-400">${R2.toFixed(2)} kΩ</span></div>
+          <div class="flex justify-between"><span>Output <span class="math-var">V</span><sub>out</sub> (across <span class="math-var">R</span><sub>2</sub>):</span><span class="font-bold text-amber-400">${Vout.toFixed(2)} V</span></div>
+          <div class="flex justify-between"><span>Relay Trigger (&ge; 6.0 V):</span><span class="font-bold ${relayOn ? 'text-emerald-400' : 'text-slate-400'}">${relayOn ? 'ACTIVE (ON)' : 'STANDBY (OFF)'}</span></div>
+        `;
+        return { sensor, stim, R1, R2, Vin, Vout, relayOn };
+      }
+    }
+
+    function drawResistorSymbol(ctx, x, y, horizontal, label, sublabel, color = '#60a5fa') {
+      ctx.save();
+      ctx.translate(x, y);
+      if (!horizontal) ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-28, -11, 56, 22, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+
+      if (sublabel) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(sublabel, x, horizontal ? y - 20 : y + 36);
+      }
+    }
+
+    function drawCircuitLab() {
+      cCtx.clearRect(0, 0, cWidth, cHeight);
+      const st = computeCircuitState();
+      chargePhase = (chargePhase + 0.025) % 1;
+
+      if (circuitMode === 'network') {
+        const left = cWidth * 0.18;
+        const right = cWidth * 0.82;
+        const top = cHeight * 0.24;
+        const bot = cHeight * 0.78;
+        const midY = (top + bot) / 2;
+
+        cCtx.strokeStyle = '#475569';
+        cCtx.lineWidth = 3;
+        cCtx.beginPath();
+        cCtx.moveTo(left, top);
+        cCtx.lineTo(right, top);
+        cCtx.lineTo(right, bot);
+        cCtx.lineTo(left, bot);
+        cCtx.closePath();
+        cCtx.stroke();
+
+        cCtx.fillStyle = '#020617';
+        cCtx.fillRect(left - 24, midY - 36, 48, 72);
+        cCtx.strokeStyle = '#f43f5e';
+        cCtx.lineWidth = 3;
+        cCtx.beginPath(); cCtx.moveTo(left - 16, midY - 18); cCtx.lineTo(left + 16, midY - 18); cCtx.stroke();
+        cCtx.strokeStyle = '#38bdf8';
+        cCtx.lineWidth = 5;
+        cCtx.beginPath(); cCtx.moveTo(left - 9, midY - 8); cCtx.lineTo(left + 9, midY - 8); cCtx.stroke();
+        drawResistorSymbol(cCtx, left, midY + 18, false, `r=${st.rInt}Ω`, '', '#f59e0b');
+        cCtx.setLineDash([4, 4]);
+        cCtx.strokeStyle = '#94a3b8';
+        cCtx.lineWidth = 1;
+        cCtx.strokeRect(left - 28, midY - 34, 56, 76);
+        cCtx.setLineDash([]);
+        cCtx.fillStyle = '#f8fafc';
+        cCtx.font = 'bold 11px JetBrains Mono, monospace';
+        cCtx.textAlign = 'right';
+        cCtx.fillText(`ℰ = ${st.emf} V`, left - 34, midY);
+
+        if (st.topo === 'series') {
+          drawResistorSymbol(cCtx, (left + right) / 2, top, true, `R₁=${st.R1}Ω`, `V₁ = ${(st.Itot * st.R1).toFixed(1)} V`);
+          drawResistorSymbol(cCtx, (left + right) / 2, bot, true, `R₂=${st.R2}Ω`, `V₂ = ${(st.Itot * st.R2).toFixed(1)} V`);
+        } else {
+          const midX = (left + right) / 2;
+          cCtx.strokeStyle = '#475569';
+          cCtx.lineWidth = 3;
+          cCtx.beginPath();
+          cCtx.moveTo(midX, top);
+          cCtx.lineTo(midX, bot);
+          cCtx.stroke();
+          drawResistorSymbol(cCtx, midX, midY, false, `R₁=${st.R1}Ω`, `${st.I1.toFixed(2)} A`);
+          drawResistorSymbol(cCtx, right, midY, false, `R₂=${st.R2}Ω`, `${st.I2.toFixed(2)} A`);
+        }
+
+        const dotCount = Math.min(12, Math.max(2, Math.round(st.Itot * 2)));
+        cCtx.fillStyle = '#10b981';
+        for (let i = 0; i < dotCount; i++) {
+          const t = ((i / dotCount) + chargePhase * Math.min(2.5, st.Itot * 0.4)) % 1;
+          const dx = left + t * (right - left);
+          cCtx.beginPath();
+          cCtx.arc(dx, top, 4, 0, Math.PI * 2);
+          cCtx.fill();
+        }
+        cCtx.fillStyle = '#10b981';
+        cCtx.font = 'bold 11px JetBrains Mono, monospace';
+        cCtx.textAlign = 'center';
+        cCtx.fillText(`Conventional Current I = ${st.Itot.toFixed(2)} A →`, (left + right) / 2, 22);
+      } else {
+        const cx = cWidth * 0.42;
+        const topY = 44;
+        const midY = cHeight * 0.50;
+        const botY = cHeight - 36;
+
+        cCtx.strokeStyle = '#64748b';
+        cCtx.lineWidth = 3;
+        cCtx.beginPath();
+        cCtx.moveTo(cx, topY);
+        cCtx.lineTo(cx, botY);
+        cCtx.moveTo(cx, midY);
+        cCtx.lineTo(cx + 130, midY);
+        cCtx.moveTo(cx, botY);
+        cCtx.lineTo(cx + 130, botY);
+        cCtx.stroke();
+
+        cCtx.fillStyle = '#f43f5e';
+        cCtx.font = 'bold 12px JetBrains Mono, monospace';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('+9.0 V Supply', cx, topY - 12);
+        cCtx.fillStyle = '#94a3b8';
+        cCtx.fillText('0 V (Earth)', cx, botY + 18);
+
+        drawResistorSymbol(cCtx, cx, (topY + midY) / 2, false, `R₁=${st.R1}kΩ`, '', '#10b981');
+        drawResistorSymbol(cCtx, cx, (midY + botY) / 2, false, `R₂=${st.R2}kΩ`, st.sensor.toUpperCase(), '#a855f7');
+
+        const loadX = cx + 130;
+        const loadY = (midY + botY) / 2;
+        cCtx.fillStyle = st.relayOn ? '#10b981' : '#1e293b';
+        cCtx.strokeStyle = st.relayOn ? '#6ee7b7' : '#475569';
+        cCtx.lineWidth = 2.5;
+        cCtx.beginPath();
+        cCtx.arc(loadX, loadY, 24, 0, Math.PI * 2);
+        cCtx.fill();
+        cCtx.stroke();
+
+        cCtx.fillStyle = '#ffffff';
+        cCtx.font = 'bold 10px Inter, sans-serif';
+        cCtx.fillText(st.relayOn ? 'ON' : 'OFF', loadX, loadY);
+        cCtx.fillStyle = '#fbbf24';
+        cCtx.font = 'bold 12px JetBrains Mono, monospace';
+        cCtx.textAlign = 'left';
+        cCtx.fillText(`Vₒᵤₜ = ${st.Vout.toFixed(2)} V`, loadX + 34, loadY);
+      }
+    }
+
+    // =========================================================================
+    // 5. SIMULATION 4: DOMESTIC ELECTRICITY & FUSE SAFETY SIMULATOR
+    // =========================================================================
+    const domesticCanvas = document.getElementById('domesticCanvas');
+    const dCtx = domesticCanvas.getContext('2d');
+    let dWidth = 600, dHeight = 320;
+
+    const appliances = [
+      { id: 'kettle', name: 'Electric Kettle', watts: 2200, on: true },
+      { id: 'hairdryer', name: 'Hairdryer', watts: 1500, on: false },
+      { id: 'ac', name: 'Split Air-Con', watts: 1800, on: false },
+      { id: 'tv', name: '65" OLED TV', watts: 180, on: true },
+      { id: 'led', name: 'LED Room Lights', watts: 60, on: true }
+    ];
+    let fuseBlown = false;
+    let faultTriggered = false;
+    let sparkTimer = 0;
+
+    function renderApplianceSwitches() {
+      const container = document.getElementById('applianceList');
+      container.innerHTML = appliances.map(app => `
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-amber-400 transition">
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${app.name}</div>
+            <div class="text-[11px] font-mono text-slate-500">${app.watts} W (${(app.watts / 220).toFixed(2)} A)</div>
+          </div>
+          <input type="checkbox" data-app="${app.id}" ${app.on ? 'checked' : ''} class="app-toggle w-4 h-4 accent-amber-500 rounded" />
+        </label>
+      `).join('');
+
+      document.querySelectorAll('.app-toggle').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const item = appliances.find(a => a.id === e.target.dataset.app);
+          if (item) item.on = e.target.checked;
+        });
+      });
+    }
+    renderApplianceSwitches();
+
+    document.getElementById('earthFaultBtn').addEventListener('click', () => {
+      faultTriggered = true;
+      fuseBlown = true;
+      sparkTimer = 35;
+    });
+
+    document.getElementById('resetFuseBtn').addEventListener('click', () => {
+      faultTriggered = false;
+      fuseBlown = false;
+      sparkTimer = 0;
+    });
+
+    function resizeDomesticCanvas() {
+      const rect = domesticCanvas.parentElement.getBoundingClientRect();
+      dWidth = domesticCanvas.width = rect.width;
+      dHeight = domesticCanvas.height = rect.height;
+    }
+
+    function drawDomesticSim() {
+      dCtx.clearRect(0, 0, dWidth, dHeight);
+      const fuseRating = parseFloat(document.getElementById('fuseRatingSelect').value);
+      const totalWatts = appliances.reduce((sum, a) => sum + (a.on ? a.watts : 0), 0);
+      const normalCurrent = totalWatts / 220;
+
+      if (!fuseBlown && normalCurrent > fuseRating) {
+        fuseBlown = true;
+        sparkTimer = 35;
+      }
+
+      const activeCurrent = fuseBlown ? 0 : normalCurrent;
+      const activeWatts = fuseBlown ? 0 : totalWatts;
+      const dailyKwh = (activeWatts / 1000) * 4;
+      const dailyCost = dailyKwh * 1.30;
+      document.getElementById('dailyCostReadout').textContent = `$${dailyCost.toFixed(2)} / day`;
+
+      const leftX = 36;
+      const rightX = dWidth - 36;
+      const yLive = 70;
+      const yNeutral = 155;
+      const yEarth = 235;
+
+      dCtx.strokeStyle = '#b45309';
+      dCtx.lineWidth = 4;
+      dCtx.beginPath();
+      dCtx.moveTo(leftX, yLive);
+      dCtx.lineTo(rightX, yLive);
+      dCtx.stroke();
+      dCtx.fillStyle = '#fbbf24';
+      dCtx.font = 'bold 11px JetBrains Mono, monospace';
+      dCtx.textAlign = 'left';
+      dCtx.fillText('LIVE (Brown, 220 V a.c.)', leftX, yLive - 12);
+
+      dCtx.strokeStyle = '#2563eb';
+      dCtx.lineWidth = 4;
+      dCtx.beginPath();
+      dCtx.moveTo(leftX, yNeutral);
+      dCtx.lineTo(rightX, yNeutral);
+      dCtx.stroke();
+      dCtx.fillStyle = '#60a5fa';
+      dCtx.fillText('NEUTRAL (Blue, ~0 V)', leftX, yNeutral - 12);
+
+      dCtx.strokeStyle = '#10b981';
+      dCtx.lineWidth = 4;
+      dCtx.setLineDash([12, 6]);
+      dCtx.beginPath();
+      dCtx.moveTo(leftX, yEarth);
+      dCtx.lineTo(rightX, yEarth);
+      dCtx.stroke();
+      dCtx.setLineDash([]);
+      dCtx.fillStyle = '#34d399';
+      dCtx.fillText('EARTH (Green/Yellow, Safety Path)', leftX, yEarth - 12);
+
+      const fuseX = dWidth * 0.34;
+      dCtx.fillStyle = '#1e293b';
+      dCtx.strokeStyle = fuseBlown ? '#f43f5e' : '#fbbf24';
+      dCtx.lineWidth = 2.5;
+      dCtx.beginPath();
+      dCtx.roundRect(fuseX - 42, yLive - 16, 84, 32, 6);
+      dCtx.fill();
+      dCtx.stroke();
+
+      if (!fuseBlown) {
+        dCtx.strokeStyle = '#fde047';
+        dCtx.lineWidth = 2.5;
+        dCtx.beginPath();
+        dCtx.moveTo(fuseX - 36, yLive);
+        dCtx.lineTo(fuseX + 36, yLive);
+        dCtx.stroke();
+      } else {
+        dCtx.strokeStyle = '#f43f5e';
+        dCtx.lineWidth = 2.5;
+        dCtx.beginPath();
+        dCtx.moveTo(fuseX - 36, yLive);
+        dCtx.lineTo(fuseX - 10, yLive - 4);
+        dCtx.moveTo(fuseX + 10, yLive + 4);
+        dCtx.lineTo(fuseX + 36, yLive);
+        dCtx.stroke();
+      }
+
+      dCtx.fillStyle = '#ffffff';
+      dCtx.font = 'bold 10px JetBrains Mono, monospace';
+      dCtx.textAlign = 'center';
+      dCtx.fillText(`${fuseRating} A FUSE`, fuseX, yLive + 28);
+
+      if (sparkTimer > 0) {
+        sparkTimer--;
+        for (let i = 0; i < 14; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = Math.random() * 28;
+          dCtx.fillStyle = i % 2 === 0 ? '#fde047' : '#fb7185';
+          dCtx.beginPath();
+          dCtx.arc(fuseX + Math.cos(ang) * rad, yLive + Math.sin(ang) * rad, 2.5, 0, Math.PI * 2);
+          dCtx.fill();
+        }
+      }
+
+      const boxX = dWidth * 0.64;
+      dCtx.fillStyle = '#0f172a';
+      dCtx.strokeStyle = faultTriggered ? '#f43f5e' : '#94a3b8';
+      dCtx.lineWidth = 2;
+      dCtx.strokeRect(boxX, yLive - 14, 150, yEarth - yLive + 26);
+
+      dCtx.fillStyle = fuseBlown ? 'rgba(225, 29, 72, 0.22)' : 'rgba(16, 185, 129, 0.16)';
+      dCtx.fillRect(20, dHeight - 44, dWidth - 40, 30);
+      dCtx.fillStyle = fuseBlown ? '#fda4af' : '#6ee7b7';
+      dCtx.font = 'bold 11px JetBrains Mono, monospace';
+      dCtx.textAlign = 'center';
+      const statusMsg = fuseBlown
+        ? (faultTriggered ? 'EARTH FAULT! Huge current diverted to Earth → Fuse Melted → Safe!' : `OVERLOAD (${normalCurrent.toFixed(1)} A > ${fuseRating} A)! Fuse Melted → Circuit Isolated`)
+        : `CIRCUIT NORMAL | Total Load: ${activeWatts} W | Current: ${activeCurrent.toFixed(2)} A / ${fuseRating} A`;
+      dCtx.fillText(statusMsg, dWidth / 2, dHeight - 25);
+    }
+
+    // =========================================================================
+    // 6. GRADED EXAMPLES & EXERCISES DATA & RENDERER (9 PROBLEMS)
+    // =========================================================================
+    const gradedProblems = [
+      {
+        id: 'ex1', level: 1, topic: 'Ch 1: Electrostatics', title: 'Coulomb Force Between Two Charged Spheres',
+        question: 'Two small conducting spheres carrying charges $+3.0\\,\\mu\\text{C}$ and $-5.0\\,\\mu\\text{C}$ are separated by $0.20\\text{ m}$ in vacuum. Calculate the magnitude of the electrostatic force between them and state whether it is attractive or repulsive.',
+        hint1: 'Use Coulomb’s Law: $F = \\frac{k |Q_1 Q_2|}{r^2}$ where $k = 8.99 \\times 10^9\\text{ N m}^2\\text{ C}^{-2}$.',
+        hint2: 'Convert microcoulombs to coulombs: $1\\,\\mu\\text{C} = 10^{-6}\\text{ C}$. Since the charges have opposite signs, they attract.',
+        solution: '$$F = \\frac{(8.99 \\times 10^9)(3.0 \\times 10^{-6})(5.0 \\times 10^{-6})}{(0.20)^2} = \\frac{0.13485}{0.04} = 3.37\\text{ N}$$ Since one charge is positive and the other is negative, the force is **attractive**.'
+      },
+      {
+        id: 'ex2', level: 1, topic: 'Ch 2: Current & Resistance', title: 'Charge Transfer & Electron Count in a Wire',
+        question: 'A steady current of $2.4\\text{ A}$ flows through a copper wire for $5.0\\text{ minutes}$. Find (a) the total charge passing through a cross-section of the wire, and (b) the number of electrons flowing past that point.',
+        hint1: 'Convert time into seconds: $t = 5.0 \\times 60 = 300\\text{ s}$, then apply $Q = It$.',
+        hint2: 'Divide total charge $Q$ by the elementary charge $e = 1.60 \\times 10^{-19}\\text{ C}$.',
+        solution: '(a) $Q = I t = 2.4 \\times (5.0 \\times 60) = 720\\text{ C}$.<br>(b) $N = \\frac{Q}{e} = \\frac{720}{1.60 \\times 10^{-19}} = 4.50 \\times 10^{21}\\text{ electrons}$.'
+      },
+      {
+        id: 'ex3', level: 1, topic: 'Ch 4: Domestic Electricity', title: 'Selecting the Correct Cartridge Fuse',
+        question: 'An electric kettle is rated at $2200\\text{ W}, 220\\text{ V}$. Calculate its normal operating current and choose the most suitable fuse from $3\\text{ A}, 5\\text{ A}, 10\\text{ A},$ and $13\\text{ A}$.',
+        hint1: 'Use $P = IV \\implies I = P / V$.',
+        hint2: 'Choose a fuse rated slightly above the normal operating current so it does not blow during normal use.',
+        solution: 'Normal current $I = \\frac{P}{V} = \\frac{2200}{220} = 10.0\\text{ A}$. A $10\\text{ A}$ fuse operates right on its melting threshold and may blow prematurely; therefore, a **$13\\text{ A}$ fuse** is the safest standard choice.'
+      },
+      {
+        id: 'ex4', level: 2, topic: 'Ch 2: Resistivity', title: 'Stretching a Metal Wire at Constant Volume',
+        question: 'A uniform cylindrical wire of resistance $8.0\\,\\Omega$ is stretched uniformly until its length becomes $3$ times its original length, with no change in density or volume. Calculate its new resistance.',
+        hint1: 'Since volume $V = A \\cdot L$ remains constant, tripling $L$ means the cross-sectional area $A$ becomes $\\frac{1}{3}A$.',
+        hint2: 'Substitute $L\' = 3L$ and $A\' = A/3$ into $R\' = \\frac{\\rho L\'}{A\'}$.',
+        solution: '$$R\' = \\frac{\\rho (3L)}{A/3} = 9 \\left(\\frac{\\rho L}{A}\\right) = 9 R = 9 \\times 8.0 = 72.0\\,\\Omega$$'
+      },
+      {
+        id: 'ex5', level: 2, topic: 'Ch 3: Circuits in Practice', title: 'Determining e.m.f. and Internal Resistance',
+        question: 'When a battery is connected to a $4.0\\,\\Omega$ resistor, the current is $1.5\\text{ A}$. When connected to a $9.0\\,\\Omega$ resistor, the current drops to $0.75\\text{ A}$. Find the e.m.f. $\\mathcal{E}$ and internal resistance $r$ of the battery.',
+        hint1: 'Set up two simultaneous equations using $\\mathcal{E} = I(R + r)$.',
+        hint2: '$\\mathcal{E} = 1.5(4.0 + r)$ and $\\mathcal{E} = 0.75(9.0 + r)$. Equate both expressions for $\\mathcal{E}$.',
+        solution: '$1.5(4.0 + r) = 0.75(9.0 + r) \\implies 6.0 + 1.5r = 6.75 + 0.75r \\implies 0.75r = 0.75 \\implies r = 1.0\\,\\Omega$.<br>Substituting back: $\\mathcal{E} = 1.5(4.0 + 1.0) = 7.5\\text{ V}$.'
+      },
+      {
+        id: 'ex6', level: 2, topic: 'Ch 3: Potential Dividers', title: 'Thermistor Fire-Alarm Threshold Circuit',
+        question: 'A $12\\text{ V}$ d.c. supply is connected across a fixed resistor $R_1 = 2.0\\text{ k}\\Omega$ and an NTC thermistor $R_T$ in series. At $25^\\circ\\text{C}$, $R_T = 6.0\\text{ k}\\Omega$; at $80^\\circ\\text{C}$, $R_T = 1.0\\text{ k}\\Omega$. Find the voltage across $R_1$ at both temperatures.',
+        hint1: 'The potential difference across $R_1$ is $V_1 = \\left(\\frac{R_1}{R_1 + R_T}\\right) V_{\\text{in}}$.',
+        hint2: 'Notice that as temperature rises, $R_T$ falls, so $V_1$ increases.',
+        solution: 'At $25^\\circ\\text{C}$: $V_1 = \\frac{2.0}{2.0 + 6.0} \\times 12 = 3.0\\text{ V}$.<br>At $80^\\circ\\text{C}$: $V_1 = \\frac{2.0}{2.0 + 1.0} \\times 12 = 8.0\\text{ V}$.'
+      },
+      {
+        id: 'ex7', level: 3, topic: 'Ch 1: Electric Field Null Point', title: 'Finding Zero Net Electric Field Between Two Charges',
+        question: 'Point charges $Q_1 = +4.0\\,\\mu\\text{C}$ and $Q_2 = +9.0\\,\\mu\\text{C}$ are fixed $0.50\\text{ m}$ apart. Find the distance $x$ from $Q_1$ along the line joining them where the resultant electric field strength is zero.',
+        hint1: 'At the null point between two positive charges, the field magnitudes are equal and opposite: $E_1 = E_2$.',
+        hint2: '$\\frac{k Q_1}{x^2} = \\frac{k Q_2}{(0.50 - x)^2}$. Take the square root of both sides!',
+        solution: '$$\\frac{4.0}{x^2} = \\frac{9.0}{(0.50 - x)^2} \\implies \\frac{2}{x} = \\frac{3}{0.50 - x}$$ $3x = 1.0 - 2x \\implies 5x = 1.0 \\implies x = 0.20\\text{ m}$ from $Q_1$.'
+      },
+      {
+        id: 'ex8', level: 3, topic: 'Ch 3: Non-Ideal Voltmeter', title: 'Voltmeter Loading Effect in a High-Resistance Circuit',
+        question: 'Two $100\\text{ k}\\Omega$ resistors are connected in series across a $10.0\\text{ V}$ ideal battery. A student uses a voltmeter of internal resistance $100\\text{ k}\\Omega$ to measure the p.d. across one resistor. What reading does the voltmeter show?',
+        hint1: 'Connecting the $100\\text{ k}\\Omega$ voltmeter in parallel with one $100\\text{ k}\\Omega$ resistor forms a parallel combination of resistance $R_p$.',
+        hint2: '$R_p = (100 \\parallel 100)\\text{ k}\\Omega = 50\\text{ k}\\Omega$. Now apply the potential divider formula with $100\\text{ k}\\Omega$ and $50\\text{ k}\\Omega$.',
+        solution: 'Effective resistance of voltmeter + lower resistor: $R_p = \\frac{100 \\times 100}{100 + 100} = 50\\text{ k}\\Omega$.<br>Voltmeter reading $V = \\frac{50}{100 + 50} \\times 10.0 = 3.33\\text{ V}$ (significantly lower than the true $5.0\\text{ V}$!).'
+      },
+      {
+        id: 'ex9', level: 3, topic: 'Ch 4: Power Transmission', title: 'Voltage Drop & Power Loss in Long Extension Cables',
+        question: 'A $2.2\\text{ kW}$ heater designed for $220\\text{ V}$ is connected to a $220\\text{ V}$ mains socket via a long extension cord whose two wires have a total resistance of $2.0\\,\\Omega$. Assuming the heater’s resistance remains constant, find the actual power dissipated by the heater.',
+        hint1: 'First find the heater’s resistance from its rated values: $R_H = \\frac{V_{\\text{rated}}^2}{P_{\\text{rated}}}$.',
+        hint2: 'Next find the circuit current $I = \\frac{220}{R_H + R_{\\text{cable}}}$, then calculate $P_{\\text{actual}} = I^2 R_H$.',
+        solution: 'Heater resistance $R_H = \\frac{220^2}{2200} = 22.0\\,\\Omega$.<br>Total circuit resistance $= 22.0 + 2.0 = 24.0\\,\\Omega \\implies I = \\frac{220}{24.0} = 9.167\\text{ A}$.<br>Actual power $P = I^2 R_H = (9.167)^2 (22.0) = 1849\\text{ W} \\approx 1.85\\text{ kW}$.'
+      }
+    ];
+
+    function renderGradedProblems() {
+      const filter = document.getElementById('gradedFilter').value;
+      const list = filter === 'all' ? gradedProblems : gradedProblems.filter(p => String(p.level) === filter);
+      const container = document.getElementById('gradedContainer');
+
+      container.innerHTML = list.map((p, idx) => {
+        const badgeColor = p.level === 1
+          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+          : p.level === 2
+          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
+          : 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300';
+        const levelLabel = p.level === 1 ? 'Level 1: Foundation' : p.level === 2 ? 'Level 2: Intermediate' : 'Level 3: Challenge / DSE';
+
+        return `
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeColor}">${levelLabel}</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${p.topic}</span>
+              </div>
+              <span class="font-mono text-xs text-slate-400">#${idx + 1}</span>
+            </div>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">${p.title}</h3>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.question}</p>
+
+            <!-- Progressive Scaffolding Buttons -->
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="toggleReveal('${p.id}-h1')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">Show Hint 1</button>
+              <button onclick="toggleReveal('${p.id}-h2')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">Show Hint 2</button>
+              <button onclick="toggleReveal('${p.id}-sol')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-sm transition">Show Full Solution</button>
+            </div>
+
+            <div id="${p.id}-h1" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+              <strong>Hint 1:</strong> ${p.hint1}
+            </div>
+            <div id="${p.id}-h2" class="hidden p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200">
+              <strong>Hint 2:</strong> ${p.hint2}
+            </div>
+            <div id="${p.id}-sol" class="hidden p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm text-slate-800 dark:text-slate-200 space-y-1 leading-relaxed">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 uppercase text-[11px] tracking-wider">Step-by-Step Solution</div>
+              <div>${p.solution}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      typesetElement(container);
+    }
+
+    function toggleReveal(elId) {
+      const el = document.getElementById(elId);
+      if (el) {
+        el.classList.toggle('hidden');
+        typesetElement(el);
+      }
+    }
+    document.getElementById('gradedFilter').addEventListener('change', renderGradedProblems);
+
+    // =========================================================================
+    // 7. PAST PAPER BANK (2021–2026) — 12 MC + 6 CONVENTIONAL QUESTIONS
+    // =========================================================================
+    const mcQuestions = [
+      {
+        id: 'mc1', year: '2021', tag: '[2021 Paper 1A Q14]', topic: 'Electrostatics',
+        q: 'Two identical insulated metal spheres $X$ and $Y$ carry charges $+6\\,\\mu\\text{C}$ and $-2\\,\\mu\\text{C}$ respectively. When separated by distance $d$, the electrostatic force between them is $F$. They are brought into contact and then returned to separation $d$. What is the new electrostatic force between them?',
+        options: [
+          'A. $\\frac{1}{3}F$ (repulsive)',
+          'B. $\\frac{1}{3}F$ (attractive)',
+          'C. $\\frac{4}{3}F$ (repulsive)',
+          'D. $F$ (repulsive)'
+        ],
+        ans: 0,
+        exp: 'Initially, $F \\propto |(+6)(-2)| = 12$. Upon contact, total charge $+4\\,\\mu\\text{C}$ splits equally so each sphere has $+2\\,\\mu\\text{C}$. Now $F\' \\propto |(+2)(+2)| = 4 = \\frac{1}{3}F$, and since both are positive, the force is **repulsive** (Option A).'
+      },
+      {
+        id: 'mc2', year: '2021', tag: '[2021 Paper 1A Q18]', topic: 'Circuits & Internal Resistance',
+        q: 'Three identical lamps $L_1, L_2, L_3$ are connected to a battery with non-negligible internal resistance $r$. $L_1$ is in series with the battery, while $L_2$ and $L_3$ are connected in parallel with each other. If lamp $L_3$ burns out (becomes an open circuit), what happens to the brightness of $L_1$ and $L_2$?',
+        options: [
+          'A. $L_1$ becomes dimmer; $L_2$ becomes brighter.',
+          'B. $L_1$ becomes brighter; $L_2$ becomes dimmer.',
+          'C. Both $L_1$ and $L_2$ become dimmer.',
+          'D. $L_1$ remains unchanged; $L_2$ becomes brighter.'
+        ],
+        ans: 0,
+        exp: 'When $L_3$ burns out, total circuit resistance increases, so main current $I$ (passing through $L_1$) **decreases** ($L_1$ becomes dimmer). Because $I$ decreases, the voltage drop across $r$ and $L_1$ decreases, leaving a larger p.d. across $L_2$, so $L_2$ becomes **brighter** (Option A).'
+      },
+      {
+        id: 'mc3', year: '2022', tag: '[2022 Paper 1A Q15]', topic: 'Electric Fields',
+        q: 'A positively charged oil drop is held stationary between two horizontal parallel metal plates separated by $2.0\\text{ cm}$ with a potential difference of $400\\text{ V}$ across them. If the separation is halved to $1.0\\text{ cm}$ while keeping the potential difference at $400\\text{ V}$, what is the initial upward acceleration of the oil drop?',
+        options: [
+          'A. $0.5g$',
+          'B. $1.0g$',
+          'C. $2.0g$',
+          'D. $4.0g$'
+        ],
+        ans: 1,
+        exp: 'Initially, upward electric force $qE = q(V/d) = mg$. When $d$ is halved at constant $V$, $E\' = V/(d/2) = 2E$, so upward electric force becomes $2mg$. Net upward force $F_{\\text{net}} = 2mg - mg = mg \\implies a = 1.0g$ (Option B).'
+      },
+      {
+        id: 'mc4', year: '2022', tag: '[2022 Paper 1A Q19]', topic: 'Domestic Electricity',
+        q: 'Which of the following statements about a three-pin plug and domestic ring main circuit is **INCORRECT**?',
+        options: [
+          'A. The fuse must be fitted on the live wire so the appliance is isolated from high potential when the fuse blows.',
+          'B. The earth pin is longer than the live and neutral pins so it opens the shutter doors and earths the metal casing first.',
+          'C. In a ring main circuit, thinner cables can be used because current reaches each socket along two parallel paths.',
+          'D. If the neutral wire breaks inside an appliance, the fuse will immediately blow.'
+        ],
+        ans: 3,
+        exp: 'If the neutral wire breaks, the circuit becomes open and current drops to zero—the fuse does **not** blow, yet the appliance remains dangerously connected to the 220 V live wire! Thus D is incorrect.'
+      },
+      {
+        id: 'mc5', year: '2023', tag: '[2023 Paper 1A Q16]', topic: 'I-V Characteristics',
+        q: 'A filament lamp is rated at $12\\text{ V}, 24\\text{ W}$. When connected to a $6.0\\text{ V}$ d.c. supply, which of the following is the best estimate for the actual power dissipated by the lamp?',
+        options: [
+          'A. Exactly $6.0\\text{ W}$',
+          'B. Between $6.0\\text{ W}$ and $12.0\\text{ W}$',
+          'C. Less than $6.0\\text{ W}$',
+          'D. Exactly $12.0\\text{ W}$'
+        ],
+        ans: 1,
+        exp: 'If resistance were constant ($R = 12^2/24 = 6\\,\\Omega$), $P = 6^2/6 = 6.0\\text{ W}$. However, at $6.0\\text{ V}$ the filament is cooler, so its resistance $R_{\\text{cool}} < 6\\,\\Omega$. Since $P = V^2/R$, smaller $R$ yields $P > 6.0\\text{ W}$ (Option B).'
+      },
+      {
+        id: 'mc6', year: '2023', tag: '[2023 Paper 1A Q20]', topic: 'Potential Dividers',
+        q: 'An NTC thermistor and a fixed resistor $R$ are connected in series across a $6\\text{ V}$ battery of negligible internal resistance. A voltmeter connected across the thermistor shows a **decrease** in reading. Which change caused this?',
+        options: [
+          'A. The surrounding temperature increased.',
+          'B. The surrounding temperature decreased.',
+          'C. The light intensity increased.',
+          'D. Resistance $R$ was decreased.'
+        ],
+        ans: 0,
+        exp: 'For an NTC thermistor, higher temperature decreases its resistance $R_T$, so its share of the supply voltage $V_T = \\frac{R_T}{R + R_T}(6\\text{ V})$ decreases (Option A).'
+      },
+      {
+        id: 'mc7', year: '2024', tag: '[2024 Paper 1A Q14]', topic: 'Electrostatic Induction',
+        q: 'A positively charged rod is brought near an uncharged insulated metal sphere $P$. While the rod is held nearby, $P$ is momentarily earthed and then the rod is removed. What is the final charge on $P$ and the direction of electron flow during earthing?',
+        options: [
+          'A. Negative; electrons flowed from Earth to $P$.',
+          'B. Negative; electrons flowed from $P$ to Earth.',
+          'C. Positive; electrons flowed from $P$ to Earth.',
+          'D. Positive; protons flowed from Earth to $P$.'
+        ],
+        ans: 0,
+        exp: 'The positive rod attracts free electrons from Earth up into sphere $P$ during earthing. Removing the Earth connection traps those excess electrons, leaving $P$ negatively charged (Option A).'
+      },
+      {
+        id: 'mc8', year: '2024', tag: '[2024 Paper 1A Q18]', topic: 'Drift Velocity',
+        q: 'Two cylindrical copper wires $X$ and $Y$ are connected in series to a battery. Wire $X$ has twice the diameter of wire $Y$. What is the ratio of the average drift velocity of free electrons in $X$ to that in $Y$ ($v_X : v_Y$)?',
+        options: [
+          'A. $1 : 4$',
+          'B. $1 : 2$',
+          'C. $2 : 1$',
+          'D. $4 : 1$'
+        ],
+        ans: 0,
+        exp: 'In series, current $I = n A v_d e$ is identical in both wires. Since diameter $d_X = 2 d_Y$, area $A_X = 4 A_Y$. Thus $v_X / v_Y = A_Y / A_X = 1 : 4$ (Option A).'
+      },
+      {
+        id: 'mc9', year: '2025', tag: '[2025 Paper 1A Q16]', topic: 'Domestic Electricity Cost',
+        q: 'An air conditioner of cooling capacity $2.5\\text{ kW}$ has an input electrical power of $900\\text{ W}$. If it runs at full power for $8\\text{ hours}$ per day over $30\\text{ days}$, and electricity costs $\\$1.25\\text{ per kWh}$, what is the total electricity cost?',
+        options: [
+          'A. $\\$270$',
+          'B. $\\$750$',
+          'C. $\\$216$',
+          'D. $\\$337.5$'
+        ],
+        ans: 0,
+        exp: 'Always use **electrical input power** ($0.90\\text{ kW}$), not cooling capacity! Energy $= 0.90\\text{ kW} \\times 8\\text{ h} \\times 30 = 216\\text{ kWh}$. Cost $= 216 \\times 1.25 = \\$270$ (Option A).'
+      },
+      {
+        id: 'mc10', year: '2025', tag: '[2025 Paper 1A Q19]', topic: 'Internal Resistance Graph',
+        q: 'In an experiment to measure the e.m.f. $\\mathcal{E}$ and internal resistance $r$ of a cell, terminal p.d. $V$ is plotted against current $I$. Which statement is correct?',
+        options: [
+          'A. The $y$-intercept gives $\\mathcal{E}$ and the gradient equals $-r$.',
+          'B. The $x$-intercept gives $\\mathcal{E}$ and the gradient equals $+r$.',
+          'C. The $y$-intercept gives $r$ and the gradient equals $-\\mathcal{E}$.',
+          'D. The area under the graph gives the internal power loss.'
+        ],
+        ans: 0,
+        exp: 'From $V = -rI + \\mathcal{E}$ (comparing with $y = mx + c$), the vertical intercept ($I=0$) is $\\mathcal{E}$ and the slope is $-r$ (Option A).'
+      },
+      {
+        id: 'mc11', year: '2026', tag: '[2026 Paper 1A Q15]', topic: 'Electric Potential & Field',
+        q: 'Which physical quantity is a **scalar** that equals the work done per unit positive charge in bringing a small test charge from infinity to a point in an electric field?',
+        options: [
+          'A. Electric potential',
+          'B. Electric field strength',
+          'C. Electromotive force',
+          'D. Electric flux density'
+        ],
+        ans: 0,
+        exp: 'Electric potential $V = W/q$ (in Volts) is a scalar quantity defined as work done per unit positive charge from infinity (Option A).'
+      },
+      {
+        id: 'mc12', year: '2026', tag: '[2026 Paper 1A Q18]', topic: 'Circuit Power Optimization',
+        q: 'A cell of e.m.f. $6.0\\text{ V}$ and internal resistance $2.0\\,\\Omega$ is connected to a variable external resistor $R$. At what value of $R$ is the power dissipated in the external resistor $R$ a maximum?',
+        options: [
+          'A. $0\\,\\Omega$',
+          'B. $1.0\\,\\Omega$',
+          'C. $2.0\\,\\Omega$',
+          'D. $4.0\\,\\Omega$'
+        ],
+        ans: 2,
+        exp: 'By the Maximum Power Transfer Theorem, external power $P = \\frac{\\mathcal{E}^2 R}{(R+r)^2}$ is maximized when load resistance equals internal resistance: $R = r = 2.0\\,\\Omega$ (Option C).'
+      }
+    ];
+
+    let mcUserAnswers = {};
+
+    function renderMCQuestions() {
+      const yr = document.getElementById('yearFilter').value;
+      const filtered = yr === 'all' ? mcQuestions : mcQuestions.filter(q => q.year === yr);
+      const container = document.getElementById('mcQuestionsContainer');
+
+      container.innerHTML = filtered.map(q => {
+        const chosen = mcUserAnswers[q.id];
+        const hasAnswered = chosen !== undefined;
+
+        return `
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-mono text-xs font-bold">${q.tag}</span>
+              <span class="text-xs font-semibold text-slate-500">${q.topic}</span>
+            </div>
+            <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${q.q}</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${q.options.map((opt, idx) => {
+                let btnStyle = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200';
+                if (hasAnswered) {
+                  if (idx === q.ans) {
+                    btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 font-semibold';
+                  } else if (idx === chosen) {
+                    btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200';
+                  } else {
+                    btnStyle = 'border-slate-200 dark:border-slate-800 opacity-60';
+                  }
+                }
+                return `
+                  <button onclick="selectMCOption('${q.id}', ${idx})" class="text-left p-3 rounded-xl border text-xs sm:text-sm transition ${btnStyle}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${hasAnswered ? `
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-xs sm:text-sm text-slate-700 dark:text-slate-300 border-l-4 ${chosen === q.ans ? 'border-emerald-500' : 'border-rose-500'}">
+                <strong class="${chosen === q.ans ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${chosen === q.ans ? '✓ Correct!' : '✗ Incorrect.'}
+                </strong> ${q.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      typesetElement(container);
+    }
+
+    function selectMCOption(qId, optIdx) {
+      mcUserAnswers[qId] = optIdx;
+      const correctCount = mcQuestions.filter(q => mcUserAnswers[q.id] === q.ans).length;
+      document.getElementById('mcScoreBadge').textContent = `MC: ${correctCount}/${mcQuestions.length}`;
+      renderMCQuestions();
+    }
+
+    // 6 Multi-Part Structured Conventional Questions (2021–2026)
+    const convQuestions = [
+      {
+        id: 'conv1', year: '2021', tag: '[2021 Paper 1B Q7 • 7 Marks]', title: 'Electrostatic Precipitator & Charged Oil Drop',
+        stem: 'In an industrial electrostatic precipitator, smoke particles pass through negatively charged wires where they acquire a negative charge of $-3.2 \\times 10^{-17}\\text{ C}$ before entering a uniform horizontal electric field of strength $4.5 \\times 10^4\\text{ N C}^{-1}$ between two vertical collecting plates separated by $0.12\\text{ m}$.',
+        parts: [
+          { label: '(a) Calculate the potential difference between the two vertical collecting plates. [2M]', ans: '$V = E d = (4.5 \\times 10^4)(0.12) = 5400\\text{ V}$ (or $5.4\\text{ kV}$).' },
+          { label: '(b) Find the magnitude and direction of the electrostatic force acting on a smoke particle inside the field. [3M]', ans: '$F = |q|E = (3.2 \\times 10^{-17})(4.5 \\times 10^4) = 1.44 \\times 10^{-12}\\text{ N}$, directed towards the **positively charged plate**.' },
+          { label: '(c) Explain why the collecting plates are periodically shaken mechanically. [2M]', ans: 'To dislodge the accumulated soot/ash layer into a collection hopper so it does not insulate the plate or reduce the electric field strength.' }
+        ]
+      },
+      {
+        id: 'conv2', year: '2022', tag: '[2022 Paper 1B Q8 • 8 Marks]', title: 'Filament Lamp Non-Ohmic Resistance & Circuit Analysis',
+        stem: 'A $6.0\\text{ V}, 3.0\\text{ W}$ filament lamp $L$ is connected in series with a variable resistor $R$ and an ideal $9.0\\text{ V}$ battery.',
+        parts: [
+          { label: '(a) Calculate the resistance of lamp $L$ when it operates at its rated values. [2M]', ans: '$R_L = \\frac{V^2}{P} = \\frac{6.0^2}{3.0} = 12.0\\,\\Omega$.' },
+          { label: '(b) Determine the resistance of $R$ required for lamp $L$ to operate at its rated brightness. [3M]', ans: 'Rated current $I = \\frac{P}{V} = \\frac{3.0}{6.0} = 0.50\\text{ A}$. Voltage across $R$ is $9.0 - 6.0 = 3.0\\text{ V}$. Hence $R = \\frac{3.0}{0.50} = 6.0\\,\\Omega$.' },
+          { label: '(c) If $R$ is increased to $18.0\\,\\Omega$, explain without calculation whether the current is greater than, equal to, or less than $0.30\\text{ A}$. [3M]', ans: 'If $R_L$ stayed at $12\\,\\Omega$, $I = 9.0 / (12 + 18) = 0.30\\text{ A}$. However, lower current cools the filament so $R_L < 12\\,\\Omega$, making total resistance $< 30\\,\\Omega$. Therefore, the actual current is **greater than $0.30\\text{ A}$**.' }
+        ]
+      },
+      {
+        id: 'conv3', year: '2023', tag: '[2023 Paper 1B Q6 • 7 Marks]', title: 'Internal Resistance of a Lithium Cell',
+        stem: 'A student investigates a rechargeable cell of e.m.f. $\\mathcal{E}$ and internal resistance $r$ using an ammeter, a voltmeter, and a rheostat. When the rheostat is set to $2.5\\,\\Omega$, the voltmeter reads $3.20\\text{ V}$; when set to $7.5\\,\\Omega$, the voltmeter reads $3.60\\text{ V}$.',
+        parts: [
+          { label: '(a) Calculate the current in the circuit for each rheostat setting. [2M]', ans: '$I_1 = \\frac{3.20}{2.5} = 1.28\\text{ A}$; $I_2 = \\frac{3.60}{7.5} = 0.48\\text{ A}$.' },
+          { label: '(b) Hence find the internal resistance $r$ and e.m.f. $\\mathcal{E}$ of the cell. [3M]', ans: '$\\mathcal{E} = 3.20 + 1.28r = 3.60 + 0.48r \\implies 0.80r = 0.40 \\implies r = 0.50\\,\\Omega$.<br>$\\mathcal{E} = 3.20 + 1.28(0.50) = 3.84\\text{ V}$.' },
+          { label: '(c) State one safety precaution when testing a low-internal-resistance cell. [2M]', ans: 'Include a protective series resistor / avoid short-circuiting the cell ($R \\to 0$), which would cause a dangerously large current and overheating.' }
+        ]
+      },
+      {
+        id: 'conv4', year: '2024', tag: '[2024 Paper 1B Q8 • 8 Marks]', title: 'Automatic Greenhouse Ventilation Sensor',
+        stem: 'An NTC thermistor $R_T$ and a $4.0\\text{ k}\\Omega$ fixed resistor $R_1$ are connected in series across a $12.0\\text{ V}$ d.c. supply. A comparator switches on a cooling fan whenever the p.d. across $R_1$ reaches or exceeds $7.5\\text{ V}$.',
+        parts: [
+          { label: '(a) Calculate the resistance of the thermistor $R_T$ at the exact switching temperature. [3M]', ans: 'At $V_1 = 7.5\\text{ V}$, $V_T = 12.0 - 7.5 = 4.5\\text{ V}$. Since $\\frac{R_T}{R_1} = \\frac{V_T}{V_1}$, $R_T = 4.0\\text{ k}\\Omega \\times \\frac{4.5}{7.5} = 2.4\\text{ k}\\Omega$.' },
+          { label: '(b) Explain how the circuit responds when the greenhouse cools down below the threshold. [3M]', ans: 'As temperature drops, $R_T$ increases, taking a larger share of the $12.0\\text{ V}$ supply. Thus $V_1$ falls below $7.5\\text{ V}$ and the cooling fan switches off.' },
+          { label: '(c) How can the user adjust the circuit so the fan triggers at a lower temperature? [2M]', ans: 'Replace $R_1$ with a variable resistor and **increase** its resistance so $V_1$ reaches $7.5\\text{ V}$ even when $R_T$ is larger (cooler).' }
+        ]
+      },
+      {
+        id: 'conv5', year: '2025', tag: '[2025 Paper 1B Q7 • 8 Marks]', title: 'Domestic Hairdryer Wiring & Double Insulation',
+        stem: 'A modern hairdryer rated at $1650\\text{ W}, 220\\text{ V}$ has a plastic outer casing and bears the double-square symbol (<svg class="w-3.5 h-3.5 inline-block align-text-bottom text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="1"/><rect x="7.5" y="7.5" width="9" height="9" rx="0.5"/></svg>).',
+        parts: [
+          { label: '(a) Explain why the hairdryer uses a two-pin plug without an earth wire, and how electrical safety is ensured. [3M]', ans: 'It is **double insulated**: live internal wires are insulated and enclosed in a non-conducting plastic casing, so the user cannot touch any live metal part even if an internal wire detaches.' },
+          { label: '(b) Calculate the resistance of the heating element when operating at $220\\text{ V}$. [2M]', ans: '$R = \\frac{V^2}{P} = \\frac{220^2}{1650} = 29.3\\,\\Omega$.' },
+          { label: '(c) Explain why using the hairdryer in a wet bathroom remains hazardous despite double insulation. [3M]', ans: 'Water can enter through the air vents and bridge internal live parts to the exterior; water conducts electricity and drastically lowers human skin resistance.' }
+        ]
+      },
+      {
+        id: 'conv6', year: '2026', tag: '[2026 Paper 1B Q8 • 8 Marks]', title: 'Electric Vehicle Fast Charger & Energy Efficiency',
+        stem: 'An electric vehicle battery pack of capacity $60\\text{ kWh}$ is charged from $20\\%$ to $80\\%$ using a $220\\text{ V}$ wall charger supplying a constant current of $32\\text{ A}$ with $90\\%$ charging efficiency.',
+        parts: [
+          { label: '(a) Calculate the energy stored in the battery during this charging session in MJ. [2M]', ans: 'Energy stored $= (0.80 - 0.20) \\times 60\\text{ kWh} = 36\\text{ kWh} = 36 \\times 3.6\\text{ MJ} = 129.6\\text{ MJ}$.' },
+          { label: '(b) Calculate the electrical input power from the $220\\text{ V}$ mains and the time required (in hours) to reach $80\\%$. [4M]', ans: 'Input power $P_{\\text{in}} = IV = 32 \\times 220 = 7040\\text{ W} = 7.04\\text{ kW}$.<br>Total energy drawn $E_{\\text{in}} = \\frac{36\\text{ kWh}}{0.90} = 40\\text{ kWh}$.<br>Time $t = \\frac{40}{7.04} = 5.68\\text{ hours}$.' },
+          { label: '(c) Why must a dedicated $40\\text{ A}$ MCB radial circuit be installed rather than plugging into a standard $13\\text{ A}$ socket? [2M]', ans: 'The $32\\text{ A}$ current exceeds the $13\\text{ A}$ fuse rating of a standard plug, which would immediately melt the fuse and could overheat standard $2.5\\text{ mm}^2$ ring cables.' }
+        ]
+      }
+    ];
+
+    function renderConvQuestions() {
+      const yr = document.getElementById('yearFilter').value;
+      const filtered = yr === 'all' ? convQuestions : convQuestions.filter(q => q.year === yr);
+      const container = document.getElementById('convQuestionsContainer');
+
+      container.innerHTML = filtered.map(q => `
+        <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">${q.tag}</span>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-400">${q.title}</span>
+          </div>
+          <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${q.stem}</p>
+          <div class="space-y-3 pt-1">
+            ${q.parts.map((pt, pIdx) => `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 flex-1">${pt.label}</p>
+                  <button onclick="toggleReveal('${q.id}-p${pIdx}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold transition">Marking Scheme</button>
+                </div>
+                <div id="${q.id}-p${pIdx}" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-emerald-700 dark:text-emerald-300">
+                  <strong>Model Answer:</strong> ${pt.ans}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      typesetElement(container);
+    }
+
+    // Past Paper Tabs & Year Filter
+    document.getElementById('tabMcBtn').addEventListener('click', () => {
+      document.getElementById('mcQuestionsContainer').classList.remove('hidden');
+      document.getElementById('convQuestionsContainer').classList.add('hidden');
+      document.getElementById('tabMcBtn').className = 'px-4 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-sm transition';
+      document.getElementById('tabConvBtn').className = 'px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-bold transition';
+    });
+
+    document.getElementById('tabConvBtn').addEventListener('click', () => {
+      document.getElementById('convQuestionsContainer').classList.remove('hidden');
+      document.getElementById('mcQuestionsContainer').classList.add('hidden');
+      document.getElementById('tabConvBtn').className = 'px-4 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-sm transition';
+      document.getElementById('tabMcBtn').className = 'px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-bold transition';
+    });
+
+    document.getElementById('yearFilter').addEventListener('change', () => {
+      renderMCQuestions();
+      renderConvQuestions();
+    });
+
+    // =========================================================================
+    // 8. INITIALIZATION & ANIMATION LOOP
+    // =========================================================================
+    function handleAllResizes() {
+      resizeChargingCanvas();
+      resizeElectroCanvas();
+      resizeWireCanvas();
+      resizeCircuitCanvas();
+      resizeDomesticCanvas();
+    }
+
+    window.addEventListener('resize', handleAllResizes);
+
+    function mainAnimationLoop() {
+      drawChargingLab();
+      drawElectrostatics();
+      drawWireLab();
+      drawCircuitLab();
+      drawDomesticSim();
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    window.onload = function () {
+      updateProgressUI();
+      updateWireReadouts();
+      renderGradedProblems();
+      renderMCQuestions();
+      renderConvQuestions();
+      typesetElement(document.body);
+      handleAllResizes();
+      mainAnimationLoop();
+    };
+  </script>
+</body>
+</html>
